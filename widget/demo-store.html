@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShoeStore — 60 Shoes, AI Support in Your Language</title>
+<link rel="stylesheet" href="/widget.css">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f9fafb;color:#111827}
+  header{position:sticky;top:0;z-index:50;background:#111827;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header .logo{font-size:20px;font-weight:800} header .logo span{color:#fbbf24}
+  header input[type=search]{flex:1;min-width:180px;padding:9px 14px;border-radius:999px;border:0;outline:none;font-size:14px}
+  .hdr-btn{background:#fff;color:#111827;border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer}
+  .hdr-btn.ghost{background:transparent;color:#fff;border:1px solid #4b5563}
+  #user-name{font-size:14px}
+  .hero{background:linear-gradient(120deg,#111827,#1e3a8a);color:#fff;padding:44px 20px;text-align:center}
+  .hero h1{margin:0 0 8px;font-size:32px} .hero p{margin:0;opacity:.85}
+  .hero .cta{display:inline-block;margin-top:16px;background:#fbbf24;color:#111827;padding:10px 22px;border-radius:999px;font-weight:700;text-decoration:none}
+  main{max-width:1200px;margin:0 auto;padding:20px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .filters select,.filters input{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;background:#fff}
+  .cat-btn{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
+  .cat-btn.active{background:#111827;color:#fff;border-color:#111827}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+  .card img{width:100%;height:180px;object-fit:cover}
+  .card .body{padding:12px;flex:1;display:flex;flex-direction:column;gap:4px}
+  .card .brand{font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px}
+  .card .name{font-weight:700}
+  .card .price{font-weight:800} .card .mrp{color:#9ca3af;text-decoration:line-through;font-weight:400;font-size:13px}
+  .card .rating{font-size:13px;color:#92400e}
+  .card button{margin-top:auto;background:#111827;color:#fff;border:0;border-radius:8px;padding:9px;cursor:pointer;font-weight:600}
+  .card button:hover{background:#1f2937}
+  section{margin-top:32px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px}
+  section h2{margin:0 0 10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row input,.row select{padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+  .btn{background:#111827;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+  .btn.secondary{background:#e5e7eb;color:#111827}
+  .muted{color:#6b7280;font-size:14px}
+  .cart-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:14px}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal.open{display:flex}
+  .modal-box{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+  .modal-box img{width:100%;border-radius:12px;max-height:280px;object-fit:cover}
+  .tabs{display:flex;gap:6px;margin:12px 0}
+  .tab{flex:1;padding:10px;border:1px solid #d1d5db;background:#f9fafb;border-radius:8px;cursor:pointer;font-weight:600}
+  .tab.active{background:#111827;color:#fff;border-color:#111827}
+  .auth-form{display:none;flex-direction:column;gap:10px}
+  .auth-form.active{display:flex}
+  .auth-form input{padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+  .google-btn{display:block;text-align:center;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:10px;font-weight:600;color:#111827;text-decoration:none;margin-top:12px}
+  .google-btn:hover{background:#f9fafb}
+  .notice{background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px;font-size:14px;margin:10px 0}
+  .error{background:#fee2e2;border:1px solid #fecaca;border-radius:8px;padding:10px;font-size:14px;margin:10px 0;color:#991b1b}
+  .success{background:#dcfce7;border:1px solid #bbf7d0;border-radius:8px;padding:10px;font-size:14px;margin:10px 0;color:#166534}
+  footer{text-align:center;color:#6b7280;padding:28px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">👟 Shoe<span>Store</span></div>
+  <input type="search" id="search" placeholder="Search shoes — try 'running', 'Nike', 'formal'…">
+  <span id="user-name"></span>
+  <button class="hdr-btn ghost" id="cart-btn">🛒 Cart (<span id="cart-count">0</span>)</button>
+  <button class="hdr-btn" id="login-btn">Log in</button>
+  <button class="hdr-btn ghost" id="logout-btn" style="display:none">Log out</button>
+</header>
+
+<div class="hero">
+  <h1>Find shoes that fit your life.</h1>
+  <p>60 shoes — running, sneakers, formal, sports, sandals &amp; boots. Ask our AI agent anything, in your language.</p>
+  <a class="cta" href="#grid">Shop all 60 shoes ↓</a>
+  <p style="margin-top:12px;font-size:13px">📞 Voice support coming soon via Twilio · 💬 Tap “Help” (bottom-right) to chat now</p>
+</div>
+
+<main>
+  <div class="filters" id="cat-filters"></div>
+  <div class="filters">
+    <select id="brand-filter"><option value="">All brands</option></select>
+    <select id="price-filter">
+      <option value="">Any price</option><option value="0-2000">Under ₹2,000</option>
+      <option value="2000-5000">₹2,000 – ₹5,000</option><option value="5000-10000">₹5,000 – ₹10,000</option>
+      <option value="10000-999999">Above ₹10,000</option>
+    </select>
+    <select id="size-filter"><option value="">Any size</option></select>
+    <select id="gender-filter"><option value="">Everyone</option><option>Men</option><option>Women</option><option>Unisex</option></select>
+  </div>
+
+  <div id="grid"></div>
+  <p class="muted" id="count"></p>
+
+  <section id="track">
+    <h2>📦 Track your order</h2>
+    <div class="row">
+      <input id="order-id" placeholder="Order ID — try ORD1002">
+      <button class="btn" id="track-btn">Track</button>
+    </div>
+    <div id="track-result" style="margin-top:12px"></div>
+  </section>
+
+  <section id="cart-section">
+    <h2>🛒 Your cart</h2>
+    <div id="cart-items"><p class="muted">Your cart is empty. Add shoes from the grid above.</p></div>
+    <div class="row" style="margin-top:12px">
+      <strong id="cart-total"></strong>
+      <button class="btn" id="checkout-btn">Checkout</button>
+      <button class="btn secondary" id="clear-cart-btn">Clear cart</button>
+    </div>
+    <div id="checkout-result"></div>
+    <p class="muted">Checkout requires login — that is on purpose, like a real store.</p>
+  </section>
+</main>
+
+<!-- Product detail modal -->
+<div class="modal" id="product-modal"><div class="modal-box" id="product-box"></div></div>
+
+<!-- Auth modal -->
+<div class="modal" id="auth-modal">
+  <div class="modal-box">
+    <h2 style="margin:0">Welcome to ShoeStore</h2>
+    <p class="muted">Log in to check out, track orders and get personalised picks.</p>
+    <div id="auth-notice"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Email login</button>
+      <button class="tab" data-tab="signup">Sign up</button>
+      <button class="tab" data-tab="otp">OTP login</button>
+    </div>
+    <form class="auth-form active" id="form-login">
+      <input type="email" id="login-email" placeholder="Email" required value="demo@shoestore.in">
+      <input type="password" id="login-password" placeholder="Password" required value="Demo1234">
+      <button class="btn" type="submit">Log in</button>
+      <p class="muted">Demo account: demo@shoestore.in / Demo1234</p>
+    </form>
+    <form class="auth-form" id="form-signup">
+      <input type="text" id="signup-name" placeholder="Full name" required>
+      <input type="email" id="signup-email" placeholder="Email" required>
+      <input type="password" id="signup-password" placeholder="Password (min 6 characters)" required>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+    <form class="auth-form" id="form-otp">
+      <input type="email" id="otp-email" placeholder="Email" required>
+      <button class="btn secondary" type="button" id="send-otp-btn">Send OTP</button>
+      <input type="text" id="otp-code" placeholder="6-digit OTP" maxlength="6">
+      <button class="btn" type="submit">Verify OTP &amp; log in</button>
+      <p class="muted">Demo mode: the OTP is shown on screen after sending (in production it is emailed, never shown).</p>
+    </form>
+    <a class="google-btn" href="/api/auth/google">🔵 Continue with Google</a>
+    <p class="muted" style="text-align:center">No Google setup yet? The button will tell you — it never crashes.</p>
+    <button class="btn secondary" id="auth-close" style="width:100%;margin-top:10px">Close</button>
+  </div>
+</div>
+
+<footer>ShoeStore demo — 60 shoes, AI support agent, Twilio voice ready. Built by Chetan Sawale.</footer>
+
+<script src="/widget.js" data-api=""></script>
+<script>
+/* Demo store front-end. All data comes from the server (/api/products etc.).
+ * Auth state is kept in localStorage (token + user) AND in the server's
+ * httpOnly cookie — either one is enough for /api/auth/me and /api/checkout.
+ */
+var API = '';
+var allProducts = [];
+var cart = JSON.parse(localStorage.getItem('saa_cart') || '[]');
+var currentUser = JSON.parse(localStorage.getItem('saa_user') || 'null');
+var token = localStorage.getItem('saa_token') || '';
+
+function headers() {
+  var h = { 'Content-Type': 'application/json' };
+  if (token) h['Authorization'] = 'Bearer ' + token;
+  return h;
+}
+function saveSession(user, tok) {
+  currentUser = user; token = tok || token;
+  localStorage.setItem('saa_user', JSON.stringify(user));
+  if (tok) localStorage.setItem('saa_token', tok);
+  renderAuthUI();
+}
+function clearSession() {
+  currentUser = null; token = '';
+  localStorage.removeItem('saa_user'); localStorage.removeItem('saa_token');
+  renderAuthUI();
+}
+function renderAuthUI() {
+  document.getElementById('user-name').textContent = currentUser ? 'Hi, ' + currentUser.name : '';
+  document.getElementById('login-btn').style.display = currentUser ? 'none' : '';
+  document.getElementById('logout-btn').style.display = currentUser ? '' : 'none';
+}
+function note(html, kind) {
+  document.getElementById('auth-notice').innerHTML = html ? '<div class="' + (kind || 'notice') + '">' + html + '</div>' : '';
+}
+
+/* ---------- products ---------- */
+var CATS = ['All', 'Running', 'Sneakers', 'Formal', 'Sports', 'Sandals', 'Boots'];
+var activeCat = 'All';
+function buildFilters() {
+  var cf = document.getElementById('cat-filters');
+  CATS.forEach(function (c) {
+    var b = document.createElement('button');
+    b.className = 'cat-btn' + (c === activeCat ? ' active' : '');
+    b.textContent = c;
+    b.onclick = function () { activeCat = c; buildFilters(); loadProducts(); };
+    cf.appendChild(b);
+  });
+  var brands = [...new Set(allProducts.map(function (p) { return p.brand; }))].sort();
+  var bf = document.getElementById('brand-filter');
+  bf.innerHTML = '<option value="">All brands</option>' + brands.map(function (b) { return '<option>' + b + '</option>'; }).join('');
+  var sf = document.getElementById('size-filter');
+  sf.innerHTML = '<option value="">Any size</option>' + ['UK 6','UK 7','UK 8','UK 9','UK 10','UK 11'].map(function (s) { return '<option>' + s + '</option>'; }).join('');
+}
+function loadProducts() {
+  var q = new URLSearchParams();
+  if (activeCat !== 'All') q.set('category', activeCat);
+  var b = document.getElementById('brand-filter').value; if (b) q.set('brand', b);
+  var pr = document.getElementById('price-filter').value;
+  if (pr) { var parts = pr.split('-'); q.set('minPrice', parts[0]); q.set('maxPrice', parts[1]); }
+  var s = document.getElementById('size-filter').value; if (s) q.set('size', s);
+  var g = document.getElementById('gender-filter').value; if (g) q.set('gender', g);
+  var search = document.getElementById('search').value.trim(); if (search) q.set('search', search);
+  fetch(API + '/api/products?' + q.toString())
+    .then(function (r) { return r.json(); })
+    .then(function (list) {
+      var grid = document.getElementById('grid');
+      document.getElementById('count').textContent = list.length + ' shoes found';
+      grid.innerHTML = '';
+      list.forEach(function (p) {
+        var d = document.createElement('div');
+        d.className = 'card';
+        d.innerHTML = '<img src="' + p.image_url + '" alt="' + p.name + '" loading="lazy">' +
+          '<div class="body"><span class="brand">' + p.brand + ' · ' + p.category + '</span>' +
+          '<span class="name">' + p.name + '</span>' +
+          '<span class="rating">★ ' + p.rating + ' (' + p.reviews.toLocaleString('en-IN') + ' reviews)</span>' +
+          '<span class="price">₹' + p.price.toLocaleString('en-IN') + ' <span class="mrp">₹' + p.mrp.toLocaleString('en-IN') + '</span></span>' +
+          '<span class="muted">' + p.best_for + ' · ' + p.colour + '</span>' +
+          '<button>Add to cart</button></div>';
+        d.querySelector('button').onclick = function (e) { e.stopPropagation(); addToCart(p.id); };
+        d.onclick = function () { openProduct(p.id); };
+        grid.appendChild(d);
+      });
+      if (!list.length) grid.innerHTML = '<p class="muted">No shoes match those filters. Try clearing the brand or price filter.</p>';
+    });
+}
+function openProduct(id) {
+  fetch(API + '/api/products/' + id).then(function (r) { return r.json(); }).then(function (p) {
+    var box = document.getElementById('product-box');
+    box.innerHTML = '<img src="' + p.image_url + '" alt="' + p.name + '">' +
+      '<h2>' + p.name + '</h2><p class="muted">' + p.brand + ' · ' + p.category + ' · ' + p.gender + ' · ★ ' + p.rating + ' (' + p.reviews.toLocaleString('en-IN') + ' reviews)</p>' +
+      '<p><strong>₹' + p.price.toLocaleString('en-IN') + '</strong> <span class="mrp">₹' + p.mrp.toLocaleString('en-IN') + '</span> · ' + p.colour + '</p>' +
+      '<p>' + p.description + '</p>' +
+      '<p>Material: ' + p.material + ' · Sole: ' + p.sole + ' · Best for: ' + p.best_for + '</p>' +
+      '<p>Sizes: ' + p.sizes.join(', ') + ' · ' + (p.stock > 0 ? p.stock + ' in stock' : 'Out of stock') + ' · Delivery in ' + p.deliveryDays + ' days · 7-day return</p>' +
+      '<div class="row"><button class="btn" id="pm-add">Add to cart</button><button class="btn secondary" id="pm-close">Close</button></div>';
+    box.querySelector('#pm-add').onclick = function () { addToCart(p.id); closeModal('product-modal'); };
+    box.querySelector('#pm-close').onclick = function () { closeModal('product-modal'); };
+    document.getElementById('product-modal').classList.add('open');
+  });
+}
+window.ShoeStore = { openProduct: openProduct }; // lets the chat widget open a shoe
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ---------- cart ---------- */
+function addToCart(id) {
+  var item = cart.find(function (c) { return c.id === id; });
+  if (item) item.qty++; else cart.push({ id: id, qty: 1 });
+  localStorage.setItem('saa_cart', JSON.stringify(cart));
+  renderCart();
+}
+function renderCart() {
+  var count = cart.reduce(function (a, c) { return a + c.qty; }, 0);
+  document.getElementById('cart-count').textContent = count;
+  var box = document.getElementById('cart-items');
+  if (!cart.length) { box.innerHTML = '<p class="muted">Your cart is empty. Add shoes from the grid above.</p>'; document.getElementById('cart-total').textContent = ''; return; }
+  var total = 0; box.innerHTML = '';
+  cart.forEach(function (c) {
+    var p = allProducts.find(function (x) { return x.id === c.id; });
+    if (!p) return;
+    total += p.price * c.qty;
+    var d = document.createElement('div');
+    d.className = 'cart-item';
+    d.innerHTML = '<span>' + p.name + ' (' + p.brand + ') × ' + c.qty + ' — ₹' + (p.price * c.qty).toLocaleString('en-IN') + '</span>';
+    var rm = document.createElement('button');
+    rm.className = 'btn secondary'; rm.textContent = 'Remove'; rm.style.padding = '4px 10px';
+    rm.onclick = function () { cart = cart.filter(function (x) { return x.id !== c.id; }); localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart(); };
+    d.appendChild(rm); box.appendChild(d);
+  });
+  document.getElementById('cart-total').textContent = 'Total: ₹' + total.toLocaleString('en-IN');
+}
+document.getElementById('checkout-btn').onclick = function () {
+  var out = document.getElementById('checkout-result');
+  if (!currentUser) { note('Please log in to check out.'); openAuth('login'); return; }
+  if (!cart.length) { out.innerHTML = '<div class="notice">Your cart is empty.</div>'; return; }
+  var items = cart.map(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); return { id: c.id, qty: c.qty, price: p ? p.price : 0 }; });
+  fetch(API + '/api/checkout', { method: 'POST', headers: headers(), body: JSON.stringify({ items: items }) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { out.innerHTML = '<div class="error">' + (res.d.error || 'Checkout failed.') + '</div>'; return; }
+      out.innerHTML = '<div class="success">' + res.d.message + ' Order total: ₹' + res.d.total.toLocaleString('en-IN') + '</div>';
+      cart = []; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart();
+    });
+};
+document.getElementById('clear-cart-btn').onclick = function () { cart = []; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart(); };
+document.getElementById('cart-btn').onclick = function () { document.getElementById('cart-section').scrollIntoView({ behavior: 'smooth' }); };
+
+/* ---------- order tracking ---------- */
+document.getElementById('track-btn').onclick = function () {
+  var id = document.getElementById('order-id').value.trim().toUpperCase();
+  var out = document.getElementById('track-result');
+  if (!id) { out.innerHTML = '<p class="muted">Enter an order ID — try ORD1002.</p>'; return; }
+  fetch(API + '/api/orders/' + id).then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { out.innerHTML = '<div class="error">' + res.d.error + '</div>'; return; }
+      var o = res.d;
+      out.innerHTML = '<div class="success"><strong>' + o.id + ' — ' + o.status + '</strong><br>' + o.itemNames.join(', ') +
+        '<br>Total ₹' + o.total.toLocaleString('en-IN') + ' · Placed ' + o.placedOn + '<br>' + o.tracking + '</div>';
+    });
+};
+
+/* ---------- auth ---------- */
+function openAuth(tab) {
+  if (tab) switchTab(tab);
+  document.getElementById('auth-modal').classList.add('open');
+}
+function switchTab(tab) {
+  document.querySelectorAll('#auth-modal .tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === tab); });
+  document.querySelectorAll('#auth-modal .auth-form').forEach(function (f) { f.classList.toggle('active', f.id === 'form-' + tab); });
+}
+document.querySelectorAll('#auth-modal .tab').forEach(function (t) { t.onclick = function () { switchTab(t.dataset.tab); }; });
+document.getElementById('login-btn').onclick = function () { openAuth('login'); };
+document.getElementById('auth-close').onclick = function () { closeModal('auth-modal'); };
+document.getElementById('logout-btn').onclick = function () {
+  fetch(API + '/api/auth/logout', { method: 'POST', headers: headers() });
+  clearSession();
+};
+function authError(res, fallback) {
+  return res.d && res.d.error ? res.d.error : fallback;
+}
+document.getElementById('form-login').onsubmit = function (e) {
+  e.preventDefault();
+  fetch(API + '/api/auth/login', { method: 'POST', headers: headers(), body: JSON.stringify({ email: document.getElementById('login-email').value, password: document.getElementById('login-password').value }) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { note(authError(res, 'Login failed.'), 'error'); return; }
+      saveSession(res.d.user, res.d.token);
+      note('Welcome back, ' + res.d.user.name + '!', 'success');
+      setTimeout(function () { closeModal('auth-modal'); note(''); }, 800);
+    });
+};
+document.getElementById('form-signup').onsubmit = function (e) {
+  e.preventDefault();
+  fetch(API + '/api/auth/signup', { method: 'POST', headers: headers(), body: JSON.stringify({ name: document.getElementById('signup-name').value, email: document.getElementById('signup-email').value, password: document.getElementById('signup-password').value }) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 201) { note(authError(res, 'Sign-up failed.'), 'error'); return; }
+      saveSession(res.d.user, res.d.token);
+      note('Account created for ' + res.d.user.name + '. Verify your email with OTP to unlock full access.', 'success');
+      setTimeout(function () { closeModal('auth-modal'); note(''); }, 1200);
+    });
+};
+document.getElementById('send-otp-btn').onclick = function () {
+  var email = document.getElementById('otp-email').value.trim();
+  if (!email) { note('Enter your email first.', 'error'); return; }
+  fetch(API + '/api/auth/send-otp', { method: 'POST', headers: headers(), body: JSON.stringify({ email: email }) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { note(authError(res, 'Could not send OTP.'), 'error'); return; }
+      // DEMO MODE ONLY: the server returns the OTP so you can test without email.
+      note(res.d.otp ? 'Demo mode — your OTP is: <strong>' + res.d.otp + '</strong> (in production this is emailed, never shown).' : 'OTP sent to your email. Valid for 10 minutes.', 'success');
+    });
+};
+document.getElementById('form-otp').onsubmit = function (e) {
+  e.preventDefault();
+  fetch(API + '/api/auth/verify-otp', { method: 'POST', headers: headers(), body: JSON.stringify({ email: document.getElementById('otp-email').value, otp: document.getElementById('otp-code').value }) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { note(authError(res, 'OTP verification failed.'), 'error'); return; }
+      saveSession(res.d.user, res.d.token);
+      note('Email verified. Welcome, ' + res.d.user.name + '!', 'success');
+      setTimeout(function () { closeModal('auth-modal'); note(''); }, 800);
+    });
+};
+
+/* ---------- init ---------- */
+['brand-filter', 'price-filter', 'size-filter', 'gender-filter'].forEach(function (id) {
+  document.getElementById(id).addEventListener('change', loadProducts);
+});
+document.getElementById('search').addEventListener('input', loadProducts);
+document.getElementById('product-modal').addEventListener('click', function (e) { if (e.target === this) closeModal('product-modal'); });
+document.getElementById('auth-modal').addEventListener('click', function (e) { if (e.target === this) closeModal('auth-modal'); });
+
+// Google sign-in status from the redirect (?google=ok / ?google_error=...)
+var params = new URLSearchParams(window.location.search);
+if (params.get('google') === 'ok') {
+  fetch(API + '/api/auth/me', { headers: headers() }).then(function (r) { return r.json(); })
+    .then(function (d) { if (d.user) saveSession(d.user, token); });
+} else if (params.get('google_error')) {
+  var msg = params.get('google_error') === 'not-configured'
+    ? 'Google sign-in needs setup — see README ("Google Sign-In setup"). Email login still works.'
+    : 'Google sign-in failed (' + params.get('google_error') + '). Try email login instead.';
+  openAuth('login'); note(msg, 'error');
+}
+
+fetch(API + '/api/products').then(function (r) { return r.json(); }).then(function (list) {
+  allProducts = list; buildFilters(); loadProducts(); renderCart();
+});
+// Restore session if we already have a token (cookie also works on its own).
+if (token) {
+  fetch(API + '/api/auth/me', { headers: headers() }).then(function (r) { return r.json(); })
+    .then(function (d) { if (d.user) saveSession(d.user, token); else clearSession(); })
+    .catch(function () { /* server down — stay logged out */ });
+}
+renderAuthUI();
+</script>
+</body>
+</html>

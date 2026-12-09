@@ -1,0 +1,146 @@
+# TEST_LOG — ShoeStore Support AI Agent
+
+**Date:** 2026-12-09 (IST)
+**How to reproduce:**
+```bash
+cd support-ai-agent
+npm install
+DEMO_MODE=true JWT_SECRET=test-secret-for-local-testing-only PORT=3000 node server/server.js
+# in another terminal:
+curl -s -X POST http://localhost:3000/api/chat -H 'Content-Type: application/json' \
+  -d '{"message":"recommend shoes for running under 5000"}'
+```
+(JWT_SECRET above is a throwaway test value, passed only as an env var — it is
+not in any file. Test users created during the auth run were deleted afterwards;
+`server/data/users.json` is back to the single demo account.)
+
+> **The agent is the product.** Part 1 (agent) is tested first and in depth.
+> The store (Part 2) is only the demo vehicle — it just has to work.
+
+---
+
+## Part 1 — Agent tests (POST /api/chat) — 14/14 PASS
+
+### A1. Explain a shoe — PASS
+**Q:** `Tell me about the Nike Air Zoom Runner`
+→ intent `product`, lang `en`, escalate `false`, products `S001, S008`
+> • Air Zoom Runner (S001) — ₹7995 (MRP ₹10995) | ★ 4.6 (2314 reviews)
+> Lightweight road-running shoe with responsive cushioning and breathable mesh. Built for daily runs and long distances.
+> Brand: Nike | Running | Men | Colour: Black / Volt
+> Material: Engineered mesh | Sole: EVA + rubber | Best for: running
+> Sizes: UK 6, UK 7, UK 8, UK 9, UK 10, UK 11 | In stock (48 left) | Delivery in 2 days | 7-day return
+
+### A2. Compare two shoes — PASS
+**Q:** `compare Nike Air Zoom Runner and Adidas Ultraboost Flow`
+→ intent `compare`, products `S002, S001`
+> Here's a quick comparison of the two products:
+> • Ultraboost Flow (S002) — ₹12999 (MRP ₹16999) | ★ 4.7 (1876 reviews) … Material: Primeknit textile | Sole: Boost foam | Best for: running
+> • Air Zoom Runner (S001) — ₹7995 (MRP ₹10995) | ★ 4.6 (2314 reviews) … Material: Engineered mesh | Sole: EVA + rubber | Best for: running
+> (plus a "Cheaper: …" line at the end)
+
+### A3. Size / fit help — PASS
+**Q:** `what size should I take for running shoes UK 9? I have wide feet`
+→ intent `size`, products `S001`
+> Size help: most of our shoes are true to size — order your usual UK size. Running shoes: go half a size up if you are between sizes. Formal leather shoes stretch slightly, so your usual size is fine.
+> Wide feet: pick a roomy fit, or go one size up in running and sports shoes.
+> • Air Zoom Runner (S001) — ₹7995 … Sizes: UK 6–11 | In stock (48 left) …
+
+### A4. Recommend by use + budget — PASS
+**Q:** `recommend shoes for running under 5000`
+→ intent `recommend`, products `S010, S011, S009`
+> Here are my top picks for you: (running under ₹5,000)
+> • Ignite Speed (S010) — ₹4999 … Best for: running, gym
+> • Gel Contend 8 (S011) — ₹4499 … Best for: running, walking
+> • Run Falcon 3 (S009) — ₹3999 … (third pick)
+
+### A5. Order tracking — PASS
+**Q:** `track my order ORD1002`
+→ intent `order`, orderId `ORD1002`
+> Order ORD1002 — Out for delivery
+> Items: Ultraboost Flow (UK 10)
+> Total: ₹12999 | Placed: 2026-12-07
+> Out for delivery — arriving today by 9 PM
+> Expected delivery: 2026-12-10
+
+### A6. Returns — PASS
+**Q:** `what is the return policy for shoes?`
+→ intent `return`
+> Here's our return policy:
+> You can return unworn shoes within 7 days of delivery for a full refund, as long as they are in the original box with tags attached. Try them indoors on a clean floor — if they have been worn outside, we cannot accept the return. … Pickup is free.
+> (plus the free size-exchange paragraph)
+
+### A7. Hindi — PASS
+**Q:** `मुझे running के लिए जूते बताओ`
+→ intent `product`, lang **`hi`**, products `S001, S002` — correctly detected Hindi and answered with running shoes.
+
+### A8. Refund — PASS
+**Q:** `how do I get a refund?` → intent `refund` — correct refund timeline (2 working days to start, 3–5 working days to UPI/cards).
+
+### A9. Delivery — PASS
+**Q:** `how long does delivery take to Mumbai?` → intent `delivery` — free above ₹499, 2–4 days, all-India.
+
+### A10. Doesn't know → escalates, doesn't guess — PASS
+**Q:** `do you sell purple unicorn shoes with wings?`
+→ intent `product`, escalate **`true`**, products `[]`
+> I'm sorry, I couldn't find that in our store information. Could you rephrase it, or say the product name / order ID? You can also type 'human' to talk to a person.
+
+### A11. Human handoff — PASS
+**Q:** `talk to a human` → intent `human`, escalate **`true`** — "Connecting you to a human support agent… I've shared your chat so far."
+
+### A12. Marathi — PASS
+**Q:** `मला office साठी formal shoes सुचवा`
+→ intent `recommend`, lang **`mr`**, products `S025, S029, S060`
+> तुमच्यासाठी माझे top picks: (office)
+> • Oxford Classic Leather (S025) — ₹8999 … Best for: office
+> • Loafer Slip-On (S029) — ₹6999 … Best for: office, daily wear …
+
+### A13. Recommend by use (gym) — PASS
+**Q:** `best shoes for gym` → intent `recommend`, products `S036, S035, S041` (Powerlift Trainer, Court Smash Pro, Gym Flex 2).
+
+### A14. Budget too low — honest, not silent — PASS
+**Q:** `best running shoes under 500`
+→ intent `recommend`
+> I couldn't find running shoes under ₹500 — the cheapest running shoes start at ₹2499. Here they are: [S012, S009, S011]
+
+---
+
+## Part 2 — Auth, store & voice (supporting checks)
+
+| # | Test | Result |
+|---|---|---|
+| B1 | Signup `test@shoestore.in` / Test1234 | 201, user created, `emailVerified: false`, JWT issued |
+| B2 | Duplicate signup, same email | 400 "already exists" |
+| B3 | Login, wrong password | 401 "Wrong email or password" |
+| B4 | Login, correct password | 200, JWT (188 chars) |
+| B5a/b/c | `GET /api/auth/me` via cookie / via Bearer / with no auth | 200 / 200 / **401** |
+| B6 | `POST /api/checkout` without login | **401** "Login required" |
+| B7 | `POST /api/checkout` with login (2 items) | 200, order `ORD1588`, total ₹14,994 |
+| B8 | `POST /api/auth/send-otp` (demo mode) | 200, OTP returned (`demoMode: true`) + logged to server console |
+| B9 | Verify OTP, wrong code `000000` | 401 |
+| B10 | Verify OTP, correct code | 200, new account `otp@shoestore.in`, `emailVerified: true`, JWT issued |
+| B11 | Immediate OTP resend while one is live | **429** (30-second guard); after a successful verify a fresh OTP is allowed |
+| B12 | Logout | 200, cookie cleared |
+| B13 | `GET /api/auth/google` (no Google keys set) | **302 → `/?google_error=not-configured`** — no crash |
+| B14 | `GET /api/products` | 60 shoes |
+| B15 | `GET /api/products?category=Running` | 12 |
+| B16 | `GET /api/products/S001` | Air Zoom Runner, Unsplash `image_url` present |
+| B17 | `GET /api/orders/ORD9999` | 404 |
+| B18 | `POST /voice` (Twilio webhook) | 200, TwiML `<Gather input="speech">` greeting |
+| B19 | `POST /voice/respond` with `SpeechResult=recommend shoes for running` | 200, TwiML `<Say>` with the agent's running-shoe picks |
+| B20 | `GET /api/products?category=Formal&maxPrice=5000` | 5 shoes, e.g. Derby Comfort Plus |
+| B21 | `GET /api/policies` | keys: returns, refunds, shipping, payment, exchange, sizeGuide, warranty |
+
+## Bugs found during testing — all fixed before finishing
+
+1. **Generic word "shoes" matched random products.** "Purple unicorn shoes" returned formal shoes, because the word "shoes" appears in many descriptions. Fix: `shoe/shoes/footwear/pair` added to the stop-word list in `agent.js` — "running shoes" now matches on "running". A10 now correctly falls back + escalates.
+2. **Marathi was detected as Hindi.** JS `\b` (word boundary) is ASCII-only and never matches around Devanagari, so the Marathi markers never fired. Fix: substring test instead of `\b…\b`, plus `साठी` as a Marathi marker. A12 now returns `lang: mr`.
+3. **Default use "daily wear" broke budget search.** `.replace('daily','daily wear')` turned the default `'daily wear'` into `'daily wear wear'`, so "cheap shoes under 2000" found nothing. Fix: only map `'daily'` → `'daily wear'` (`useKey`). A4/A14 now work.
+4. **"Wide feet" got no specific advice.** Size answers now add a wide-feet line when the query mentions it (A3).
+
+## Known limitations (honest notes)
+
+- **Product details are in English; the framing is translated.** In Hindi/Marathi replies the intro, stock label and size help are translated, but shoe names/descriptions come from the English catalog. Full translation needs the LLM upgrade (Gemini) — see README.
+- **Rule-based, not LLM, yet.** The agent matches keywords + catalog data. It cannot handle very free-form phrasing ("something stylish for a wedding under 4k" works via `party`/`wedding` only if those words appear). Gemini upgrade is the next step.
+- **OTP store is in-memory** (restarts clear pending OTPs) and **users live in JSON**, not MongoDB — fine for the demo, not for production.
+- **Twilio voice was tested with curl, not a real phone call** — a real call needs Twilio credits + a public URL (ngrok/Render). See README "Twilio setup".
+- **Google sign-in was tested only for the not-configured path** (302, no crash) — the full OAuth flow needs real Google keys.
