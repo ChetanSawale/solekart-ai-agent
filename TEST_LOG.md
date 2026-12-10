@@ -144,3 +144,27 @@ not in any file. Test users created during the auth run were deleted afterwards;
 - **OTP store is in-memory** (restarts clear pending OTPs) and **users live in JSON**, not MongoDB — fine for the demo, not for production.
 - **Twilio voice was tested with curl, not a real phone call** — a real call needs Twilio credits + a public URL (ngrok/Render). See README "Twilio setup".
 - **Google sign-in was tested only for the not-configured path** (302, no crash) — the full OAuth flow needs real Google keys.
+
+---
+
+## Part 3 — Interactivity re-test (10 Dec 2026, after the "real work" fixes)
+
+Server: `DEMO_MODE=true JWT_SECRET=test-only-secret PORT=3103 node server/server.js`. Agent untouched — the 14/14 Part 1 checks were spot-re-checked (recommend / compare / size / order / return / refund / Hindi / human) and all returned the correct intents.
+
+| Check | Result |
+|---|---|
+| `node --check` widget.js, server.js, auth.js, inline storefront script | PASS |
+| Every `getElementById` / `querySelector('#…')` target in demo-store.html exists | PASS — none missing |
+| Filters via API: Running 12, Nike search 6, UK 9 ≤ ₹5000: 27 | PASS |
+| Checkout without login | 401 PASS |
+| Checkout logged in (₹7,995) → deliveryFee 0, total 7,995 | PASS |
+| **Track the new order ID** (`GET /api/orders/ORD1216`) | **200 `Placed`, items `Air Zoom Runner (UK 9) x1` — was 404 before the fix** |
+| Checkout sub-₹499 basket → deliveryFee 49, total 149 | PASS |
+| Google sign-in (no keys) | 302 `?google_error=not-configured` PASS |
+| Voice webhook `POST /voice` | 200 TwiML `<Gather input="speech">` PASS |
+| Signup → 201, unverified; send-OTP → 200; resend <30 s → 429; wrong OTP → 401; correct OTP → 200, `/me` verified | PASS |
+| `GET /` contains checkout-modal, wishlist-modal, filters-btn, co-place-btn, pm-size-warn; widget.js/css 200 | PASS |
+| Server log | No errors |
+| Test data (test orders + test user) removed; orders.json/users.json restored byte-identical from git | Done |
+
+Not click-tested in a browser (no headless browser available): the click-through the user asked for — shoe → Add without size (must block) → pick size → add → bag → qty/remove → Checkout → address/payment → Place order → Track new order ID — still needs a human click-through at `http://localhost:3000`.

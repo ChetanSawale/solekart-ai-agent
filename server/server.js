@@ -16,6 +16,7 @@
 
 const express = require('express');
 const cookieParser = require('cookie-parser');
+const fs = require('fs');
 const path = require('path');
 const { answerQuery, loadJson } = require('./lib/agent');
 const twilioVoice = require('./routes/twilio-voice');
@@ -88,12 +89,41 @@ app.use('/api/auth', authGoogleRouter);
 
 // Checkout (mock) — login required. The frontend blocks checkout before this
 // too; the server check is what actually enforces it.
+//
+// FIX (Dec 2026 interactivity audit): checkout used to return an orderId that
+// did not exist anywhere — GET /api/orders/:id 404'd for it, so the "track
+// your new order" step was dead. The order is now persisted (in memory AND
+// in server/data/orders.json) so tracking works end to end. Delivery is
+// FREE on subtotals >= 499, else a flat 49 — same rule the storefront shows.
+// Response shape is unchanged, with subtotal/deliveryFee added.
+const ORDERS_FILE = path.join(__dirname, 'data', 'orders.json');
 app.post('/api/checkout', requireAuth, (req, res) => {
-  const items = Array.isArray(req.body && req.body.items) ? req.body.items : [];
+  const body = req.body || {};
+  const items = Array.isArray(body.items) ? body.items : [];
   if (!items.length) return res.status(400).json({ error: 'Your cart is empty.' });
-  const total = items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 1), 0);
+  const subtotal = items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 1), 0);
+  const deliveryFee = subtotal >= 499 ? 0 : 49;
+  const total = subtotal + deliveryFee;
   const orderId = 'ORD' + (1006 + Math.floor(Math.random() * 900));
-  res.json({ ok: true, orderId, total, items: items.length, message: `Order ${orderId} placed. Thank you, ${req.user.name}! (Demo checkout — no payment was taken.)` });
+  const itemNames = items.map((it) => {
+    const p = products.find((x) => x.id === it.id);
+    return p ? `${p.name}${it.size ? ' (' + it.size + ')' : ''} x${Number(it.qty) || 1}` : `${it.id} x${Number(it.qty) || 1}`;
+  });
+  const order = {
+    id: orderId,
+    customer: req.user.name,
+    address: body.address || '',
+    payment: body.payment || '',
+    items: items.map((it) => it.id),
+    itemNames,
+    total,
+    placedOn: new Date().toISOString().slice(0, 10),
+    status: 'Placed',
+    tracking: 'Order placed — we will pack it soon.',
+  };
+  orders.push(order);
+  try { fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2)); } catch (e) { console.warn('[checkout] could not save orders.json:', e.message); }
+  res.json({ ok: true, orderId, subtotal, deliveryFee, total, items: items.length, message: `Order ${orderId} placed. Thank you, ${req.user.name}! (Demo checkout — no payment was taken.)` });
 });
 
 // Twilio voice webhooks — no credentials needed to run; Twilio calls these URLs.

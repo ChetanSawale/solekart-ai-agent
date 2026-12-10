@@ -1,23 +1,123 @@
-/* widget.css — styles for the embeddable support chat widget. */
-#saa-btn{position:fixed;right:18px;bottom:18px;z-index:9999;background:#111827;color:#fff;border:0;border-radius:999px;padding:13px 20px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
-#saa-btn:hover{background:#1f2937}
-#saa-panel{position:fixed;right:18px;bottom:80px;z-index:9999;width:min(380px,calc(100vw - 36px));height:520px;max-height:75vh;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#saa-head{background:#111827;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px}
-#saa-head strong{font-size:15px}
-#saa-head span{font-size:11px;opacity:.75;flex:1}
-#saa-close{background:none;border:0;color:#fff;font-size:15px;cursor:pointer}
-#saa-lang{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid #f3f4f6}
-.saa-lang-btn{border:1px solid #e5e7eb;background:#f9fafb;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
-.saa-lang-btn:hover{background:#eef2ff}
-#saa-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9fafb}
-.saa-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.saa-user{align-self:flex-end;background:#111827;color:#fff;border-bottom-right-radius:4px}
-.saa-bot{align-self:flex-start;background:#fff;border:1px solid #e5e7eb;border-bottom-left-radius:4px}
-.saa-typing{opacity:.6;font-style:italic}
-.saa-card{align-self:flex-start;display:flex;gap:8px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:8px;width:88%;cursor:pointer;font-size:13px}
-.saa-card img{width:56px;height:56px;object-fit:cover;border-radius:8px}
-#saa-quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-top:1px solid #f3f4f6}
-.saa-quick-btn{border:1px solid #dbeafe;background:#eff6ff;border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
-#saa-input-row{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e7eb}
-#saa-input{flex:1;border:1px solid #d1d5db;border-radius:999px;padding:9px 14px;font-size:14px;outline:none}
-#saa-send{background:#111827;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer}
+/* widget.css — Support AI chat widget (SoleKart).
+ * Design cues: Nike pill geometry + black CTA, Myntra green rating badge,
+ * Allbirds calm canvas. The agent is the hero: the floating button is the
+ * brightest thing on the page, not a grey pill in the corner. */
+:root {
+  --saa-ink: #111827;
+  --saa-lime: #a3e635;
+  --saa-lime-dark: #65a30d;
+  --saa-green: #15803d;
+  --saa-rating: #03a685;
+  --saa-canvas: #faf9f7;
+}
+
+/* --- Floating button: the agent is the hero --- */
+#saa-btn {
+  position: fixed; right: 18px; bottom: 18px; z-index: 9999;
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #111827 0%, #1f2937 55%, #365314 100%);
+  color: #fff; border: 2px solid var(--saa-lime); border-radius: 999px;
+  padding: 13px 20px 13px 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35), 0 0 0 4px rgba(163, 230, 53, .18);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+#saa-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0, 0, 0, .4), 0 0 0 6px rgba(163, 230, 53, .25); }
+#saa-btn .saa-spark { font-size: 19px; line-height: 1; }
+#saa-btn .saa-btn-sub { display: block; font-size: 10px; font-weight: 600; color: var(--saa-lime); letter-spacing: .4px; text-transform: uppercase; }
+#saa-btn .saa-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, .6); animation: saa-pulse 2s infinite;
+}
+@keyframes saa-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, .55); }
+  70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+
+/* --- Panel --- */
+#saa-panel {
+  position: fixed; right: 18px; bottom: 82px; z-index: 9999;
+  width: min(390px, calc(100vw - 36px)); height: 560px; max-height: calc(100vh - 110px);
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .28);
+  display: flex; flex-direction: column; overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#saa-head {
+  background: #111827; color: #fff; padding: 13px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+#saa-head .saa-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex: none;
+  background: var(--saa-lime); color: #111827;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800;
+}
+#saa-head .saa-head-text { flex: 1; min-width: 0; }
+#saa-head strong { font-size: 15px; display: block; }
+#saa-head .saa-status { font-size: 11px; opacity: .8; display: flex; align-items: center; gap: 5px; }
+#saa-head .saa-status i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; display: inline-block; }
+#saa-head .saa-voice {
+  background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+#saa-close { background: none; border: 0; color: #fff; font-size: 16px; cursor: pointer; padding: 4px; }
+#saa-lang { display: flex; gap: 6px; flex-wrap: wrap; padding: 9px 10px; border-bottom: 1px solid #f3f4f6; background: var(--saa-canvas); }
+.saa-lang-btn { border: 1px solid #e5e7eb; background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.saa-lang-btn:hover { background: #f0fdf4; border-color: #86efac; }
+#saa-msgs { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--saa-canvas); }
+.saa-msg { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.saa-user { align-self: flex-end; background: #111827; color: #fff; border-bottom-right-radius: 4px; }
+.saa-bot { align-self: flex-start; background: #fff; border: 1px solid #e5e7eb; border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
+.saa-typing { opacity: .65; font-style: italic; }
+.saa-typing::after { content: " ●●●"; animation: saa-blink 1.2s infinite; }
+@keyframes saa-blink { 50% { opacity: .25; } }
+/* Suggested questions shown when the chat opens */
+.saa-suggest-label { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #6b7280; margin: 4px 2px 0; }
+.saa-suggest {
+  align-self: flex-start; text-align: left; background: #f0fdf4; border: 1px solid #bbf7d0;
+  color: #14532d; border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer; max-width: 92%;
+}
+.saa-suggest:hover { background: #dcfce7; }
+/* Product cards inline in agent answers (Myntra-style: price + discount + rating) */
+.saa-card {
+  align-self: flex-start; display: flex; gap: 10px; background: #fff;
+  border: 1px solid #e5e7eb; border-radius: 12px; padding: 9px; width: 92%;
+  cursor: pointer; font-size: 13px; box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+}
+.saa-card:hover { border-color: #111827; }
+.saa-card img { width: 62px; height: 62px; object-fit: cover; border-radius: 8px; flex: none; background: #f3f4f6; }
+.saa-card .saa-card-body { min-width: 0; flex: 1; }
+.saa-card .saa-card-name { font-weight: 700; font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.saa-card .saa-card-meta { color: #6b7280; font-size: 12px; display: block; margin-top: 1px; }
+.saa-card .saa-card-price { font-weight: 800; font-size: 13px; }
+.saa-card .saa-card-mrp { color: #9ca3af; text-decoration: line-through; font-weight: 400; font-size: 12px; }
+.saa-card .saa-card-off { color: var(--saa-green); font-weight: 700; font-size: 12px; }
+.saa-card .saa-card-rating {
+  display: inline-block; background: var(--saa-rating); color: #fff;
+  font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 5px; margin-top: 3px;
+}
+.saa-card .saa-card-view { color: #111827; font-size: 12px; font-weight: 700; margin-top: 3px; display: inline-block; }
+.saa-card .saa-card-add {
+  margin-top: 7px; background: #111827; color: #fff; border: 0; border-radius: 999px;
+  padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-block;
+}
+.saa-card .saa-card-add:hover { background: #1f2937; }
+.saa-lang-btn.active { background: #111827; color: #fff; border-color: #111827; }
+#saa-send:disabled { opacity: .45; cursor: not-allowed; }
+#saa-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 9px 10px; border-top: 1px solid #f3f4f6; background: #fff; }
+.saa-quick-btn { border: 1px solid #dbeafe; background: #eff6ff; border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+.saa-quick-btn:hover { background: #dbeafe; }
+#saa-input-row { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e5e7eb; background: #fff; }
+#saa-input { flex: 1; border: 1px solid #d1d5db; border-radius: 999px; padding: 10px 14px; font-size: 14px; outline: none; min-width: 0; }
+#saa-input:focus { border-color: #111827; box-shadow: 0 0 0 3px rgba(163, 230, 53, .35); }
+#saa-send { background: #111827; color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+#saa-send:hover { background: #1f2937; }
+.saa-footnote { font-size: 11px; color: #9ca3af; text-align: center; padding: 0 10px 8px; background: #fff; }
+
+@media (max-width: 480px) {
+  #saa-btn { right: 12px; bottom: 12px; padding: 11px 16px 11px 12px; }
+  #saa-btn .saa-btn-sub { display: none; }
+  #saa-panel { right: 8px; bottom: 72px; width: calc(100vw - 16px); height: calc(100vh - 90px); max-height: none; }
+}

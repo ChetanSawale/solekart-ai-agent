@@ -3,125 +3,466 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShoeStore — 60 Shoes, AI Support in Your Language</title>
+<title>SoleKart — Shoes, Solved by AI | 60 Shoes, 7 Languages</title>
+<meta name="description" content="SoleKart: 60 shoes with an AI support agent that explains, compares, sizes and tracks orders in your language — chat or voice call.">
 <link rel="stylesheet" href="/widget.css">
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f9fafb;color:#111827}
-  header{position:sticky;top:0;z-index:50;background:#111827;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  header .logo{font-size:20px;font-weight:800} header .logo span{color:#fbbf24}
-  header input[type=search]{flex:1;min-width:180px;padding:9px 14px;border-radius:999px;border:0;outline:none;font-size:14px}
-  .hdr-btn{background:#fff;color:#111827;border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer}
-  .hdr-btn.ghost{background:transparent;color:#fff;border:1px solid #4b5563}
-  #user-name{font-size:14px}
-  .hero{background:linear-gradient(120deg,#111827,#1e3a8a);color:#fff;padding:44px 20px;text-align:center}
-  .hero h1{margin:0 0 8px;font-size:32px} .hero p{margin:0;opacity:.85}
-  .hero .cta{display:inline-block;margin-top:16px;background:#fbbf24;color:#111827;padding:10px 22px;border-radius:999px;font-weight:700;text-decoration:none}
-  main{max-width:1200px;margin:0 auto;padding:20px}
-  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-  .filters select,.filters input{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;background:#fff}
-  .cat-btn{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
-  .cat-btn.active{background:#111827;color:#fff;border-color:#111827}
-  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-  .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
-  .card img{width:100%;height:180px;object-fit:cover}
-  .card .body{padding:12px;flex:1;display:flex;flex-direction:column;gap:4px}
-  .card .brand{font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px}
-  .card .name{font-weight:700}
-  .card .price{font-weight:800} .card .mrp{color:#9ca3af;text-decoration:line-through;font-weight:400;font-size:13px}
-  .card .rating{font-size:13px;color:#92400e}
-  .card button{margin-top:auto;background:#111827;color:#fff;border:0;border-radius:8px;padding:9px;cursor:pointer;font-weight:600}
-  .card button:hover{background:#1f2937}
-  section{margin-top:32px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px}
-  section h2{margin:0 0 10px}
+  :root{
+    --ink:#111827; --ink2:#374151; --muted:#6b7280; --line:#e5e7eb; --canvas:#faf9f7;
+    --card:#fff; --lime:#a3e635; --lime-soft:#f7fee7; --green:#15803d; --rating:#03a685;
+    --off:#ea580c; --blue:#eff6ff; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--canvas);color:var(--ink);line-height:1.5}
+  a{color:inherit}
+  button{font-family:inherit}
+  /* ---------- promo strip (Flipkart-style trust, top) ---------- */
+  .promo{background:var(--ink);color:#fff;text-align:center;font-size:13px;padding:7px 12px;letter-spacing:.2px}
+  .promo b{color:var(--lime)}
+  /* ---------- sticky header (Nike: white, pill search, black CTA) ---------- */
+  header{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line)}
+  .hdr{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-size:22px;font-weight:900;letter-spacing:-.5px;text-decoration:none;white-space:nowrap}
+  .logo span{color:var(--lime);text-shadow:0 0 0 var(--ink)}
+  .logo em{font-style:normal;background:var(--ink);color:var(--lime);border-radius:6px;padding:1px 6px;font-size:11px;vertical-align:middle;margin-left:4px;letter-spacing:.5px}
+  nav.mainnav{display:flex;gap:2px}
+  nav.mainnav button{background:none;border:0;padding:8px 10px;font-size:14px;font-weight:600;cursor:pointer;border-radius:999px;color:var(--ink2)}
+  nav.mainnav button:hover,nav.mainnav button.active{background:#f3f4f6;color:var(--ink)}
+  .search-wrap{flex:1;min-width:200px;position:relative}
+  .search-wrap input{width:100%;padding:10px 38px 10px 16px;border:1px solid var(--line);border-radius:999px;font-size:14px;outline:none;background:#f9fafb}
+  .search-wrap input:focus{border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px rgba(163,230,53,.35)}
+  .search-wrap .search-ico{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .search-suggest{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.14);padding:6px;display:none;z-index:70}
+  .search-suggest.open{display:block}
+  .search-suggest button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 10px;font-size:14px;cursor:pointer;border-radius:8px}
+  .search-suggest button:hover{background:#f3f4f6}
+  .search-suggest .suggest-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:6px 10px 2px}
+  .hdr-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{position:relative;background:#fff;border:1px solid var(--line);border-radius:999px;width:40px;height:40px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .icon-btn:hover{border-color:var(--ink)}
+  .icon-btn .badge{position:absolute;top:-5px;right:-5px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .hdr-btn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px;white-space:nowrap}
+  .hdr-btn:hover{background:#1f2937}
+  .hdr-btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .hdr-btn.ai{background:var(--lime);color:var(--ink);border:1px solid #84cc16}
+  .hdr-btn.ai:hover{background:#bef264}
+  #user-name{font-size:14px;font-weight:600;white-space:nowrap}
+  /* ---------- hero (Nike editorial + Allbirds calm) ---------- */
+  .hero{max-width:1280px;margin:0 auto;padding:28px 20px 8px;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center}
+  .hero-eyebrow{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--green)}
+  .hero h1{margin:8px 0 10px;font-size:clamp(32px,4.5vw,54px);line-height:1.02;letter-spacing:-1.5px}
+  .hero h1 span{background:linear-gradient(90deg,#65a30d,#16a34a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin:0 0 18px;font-size:17px;color:var(--ink2);max-width:520px}
+  .hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .hero-ctas .hdr-btn{padding:13px 24px;font-size:15px}
+  .hero-stats{display:flex;gap:22px;margin-top:20px;flex-wrap:wrap}
+  .hero-stats b{font-size:20px;display:block;line-height:1.1}
+  .hero-stats span{font-size:12px;color:var(--muted)}
+  .hero-media{position:relative;border-radius:20px;overflow:hidden;background:#e5e7eb;min-height:300px}
+  .hero-media img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}
+  .hero-media .hero-tag{position:absolute;left:14px;bottom:14px;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13px}
+  .hero-media .hero-tag b{display:block;font-size:14px}
+  /* agent strip — the product, not an afterthought */
+  .agent-strip{max-width:1280px;margin:18px auto 0;padding:0 20px}
+  .agent-strip-inner{background:var(--ink);color:#fff;border-radius:var(--radius);padding:18px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .agent-strip-inner .agent-ico{font-size:26px;background:var(--lime);color:var(--ink);width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+  .agent-strip-inner h2{margin:0;font-size:17px}
+  .agent-strip-inner p{margin:2px 0 0;font-size:14px;opacity:.85}
+  .agent-strip-inner .hdr-btn{margin-left:auto}
+  /* category tiles */
+  .tiles{max-width:1280px;margin:22px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .tile{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid var(--line);background:#fff;text-align:left;padding:0;min-height:110px}
+  .tile img{width:100%;height:110px;object-fit:cover;display:block;transition:transform .3s ease}
+  .tile:hover img{transform:scale(1.06)}
+  .tile span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700;font-size:14px}
+  .tile small{display:block;font-weight:500;opacity:.85;font-size:12px}
+  /* trust strip */
+  .trust{max-width:1280px;margin:18px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .trust div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:center}
+  .trust b{display:block;font-size:14px}
+  .trust span{color:var(--muted);font-size:12px}
+  /* ---------- shop layout: sidebar + grid (Myntra) ---------- */
+  .shop{max-width:1280px;margin:26px auto 0;padding:0 20px;display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:start}
+  aside.filters-side{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;position:sticky;top:76px}
+  aside.filters-side h3{margin:0 0 4px;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+  .filter-group{border-top:1px solid #f3f4f6;padding:12px 0}
+  .filter-group:first-of-type{border-top:0}
+  .filter-group h4{margin:0 0 8px;font-size:14px}
+  .filter-group label,.filter-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:5px 0;cursor:pointer;color:var(--ink2)}
+  .filter-group label:hover{color:var(--ink)}
+  .filter-group .cnt{color:var(--muted);font-size:12px}
+  .filter-group input[type=checkbox],.filter-group input[type=radio]{accent-color:var(--ink)}
+  .size-pills{display:flex;flex-wrap:wrap;gap:6px}
+  .size-pill{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+  .size-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pill-row{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+  .pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .clear-link{background:none;border:0;color:#b91c1c;font-size:13px;font-weight:600;cursor:pointer;padding:0}
+  /* keep the original filter controls in the DOM (JS reads them) but hide them — the sidebar is the UI now */
+  .legacy-filters{display:none}
+  /* toolbar */
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .toolbar h2{margin:0;font-size:22px;letter-spacing:-.5px;flex:1}
+  .toolbar select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{background:#111827;color:#fff;border-radius:999px;padding:5px 6px 5px 12px;font-size:12px;display:flex;align-items:center;gap:6px}
+  .chip button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px;line-height:1}
+  /* ---------- product grid (Nike white cards + Myntra price block) ---------- */
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease;position:relative}
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+  .card .img-wrap{position:relative;background:#f3f4f6;overflow:hidden}
+  .card img{width:100%;height:210px;object-fit:cover;display:block;transition:transform .3s ease}
+  .card:hover img{transform:scale(1.05)}
+  .card .badge{position:absolute;left:10px;top:10px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:4px 9px}
+  .card .badge.off{background:var(--off)}
+  .wishlist{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .wishlist.active{color:#e11d48;border-color:#e11d48}
+  .quick-add{position:absolute;left:10px;right:10px;bottom:10px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px;font-weight:700;cursor:pointer;opacity:0;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease}
+  .card:hover .quick-add,.card:focus-within .quick-add{opacity:1;transform:translateY(0)}
+  .card .body{padding:13px 14px 14px;flex:1;display:flex;flex-direction:column;gap:3px}
+  .card .brand{font-size:13px;font-weight:800;letter-spacing:.2px}
+  .card .name{font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .rating-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .rating-badge{background:var(--rating);color:#fff;font-weight:700;border-radius:4px;padding:1px 6px;font-size:12px}
+  .card .price-row{margin-top:4px;font-size:15px}
+  .card .price{font-weight:800}
+  .card .mrp{color:#9ca3af;text-decoration:line-through;font-weight:400;font-size:13px;margin-left:4px}
+  .card .off{color:var(--off);font-weight:700;font-size:13px;margin-left:4px}
+  .card .ship{font-size:12px;color:var(--green);font-weight:600}
+  .card .add-btn{margin-top:10px;background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:9px;font-weight:700;cursor:pointer}
+  .card .add-btn:hover{background:var(--ink);color:#fff}
+  .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:32px;text-align:center;color:var(--muted)}
+  .muted{color:var(--muted);font-size:14px}
+  .skeleton{height:320px;border-radius:var(--radius);background:linear-gradient(90deg,#f3f4f6,#e5e7eb,#f3f4f6);background-size:200% 100%;animation:shimmer 1.2s infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  /* ---------- sections ---------- */
+  section{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  section h2{margin:0 0 6px;font-size:19px}
+  section p.sub{margin:0 0 14px;color:var(--muted);font-size:14px}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .row input,.row select{padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
-  .btn{background:#111827;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
-  .btn.secondary{background:#e5e7eb;color:#111827}
-  .muted{color:#6b7280;font-size:14px}
-  .cart-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:14px}
-  /* modal */
+  .row input,.row select{padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;flex:1;min-width:180px}
+  .btn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:14px}
+  .btn:hover{background:#1f2937}
+  .btn.secondary{background:#f3f4f6;color:var(--ink)}
+  .btn.lime{background:var(--lime);color:var(--ink)}
+  .notice{background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .error{background:#fee2e2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0;color:#991b1b}
+  .success{background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0;color:#166534}
+  .cart-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:14px}
+  .cart-item img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+  .cart-item .ci-body{flex:1;min-width:0}
+  .qty-btn{border:1px solid var(--line);background:#fff;border-radius:8px;width:28px;height:28px;cursor:pointer;font-weight:700}
+  /* track timeline */
+  .timeline{display:flex;gap:0;margin-top:14px;flex-wrap:wrap}
+  .timeline div{flex:1;min-width:90px;text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:18px}
+  .timeline div::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#d1d5db}
+  .timeline div.done{color:var(--ink);font-weight:700}
+  .timeline div.done::before{background:var(--green)}
+  .timeline div::after{content:"";position:absolute;top:11px;left:calc(-50% + 8px);right:calc(50% + 8px);height:2px;background:#e5e7eb}
+  .timeline div:first-child::after{display:none}
+  .timeline div.done::after{background:var(--green)}
+  /* ---------- product modal (Allbirds: fit note + spec block) ---------- */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
   .modal.open{display:flex}
-  .modal-box{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:20px}
-  .modal-box img{width:100%;border-radius:12px;max-height:280px;object-fit:cover}
+  .modal-box{background:#fff;border-radius:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:0}
+  .pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .pm-grid img{width:100%;height:100%;object-fit:cover;display:block;min-height:320px}
+  .pm-body{padding:22px}
+  .pm-body h2{margin:0 0 4px;font-size:22px;letter-spacing:-.5px}
+  .pm-body .fit-note{background:var(--lime-soft);border:1px solid #d9f99d;border-radius:10px;padding:9px 12px;font-size:13px;margin:12px 0}
+  .spec-table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+  .spec-table td{padding:7px 0;border-bottom:1px solid #f3f4f6}
+  .spec-table td:first-child{color:var(--muted);width:40%}
+  .size-label{font-weight:700;font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}
+  .size-label button{background:none;border:0;color:#2563eb;font-size:13px;cursor:pointer;text-decoration:underline}
   .tabs{display:flex;gap:6px;margin:12px 0}
-  .tab{flex:1;padding:10px;border:1px solid #d1d5db;background:#f9fafb;border-radius:8px;cursor:pointer;font-weight:600}
-  .tab.active{background:#111827;color:#fff;border-color:#111827}
+  .tab{flex:1;padding:10px;border:1px solid #d1d5db;background:#f9fafb;border-radius:10px;cursor:pointer;font-weight:600}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
   .auth-form{display:none;flex-direction:column;gap:10px}
   .auth-form.active{display:flex}
-  .auth-form input{padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
-  .google-btn{display:block;text-align:center;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:10px;font-weight:600;color:#111827;text-decoration:none;margin-top:12px}
+  .auth-form input{padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:14px}
+  .google-btn{display:block;text-align:center;background:#fff;border:1px solid #d1d5db;border-radius:10px;padding:11px;font-weight:600;color:var(--ink);text-decoration:none;margin-top:12px}
   .google-btn:hover{background:#f9fafb}
-  .notice{background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px;font-size:14px;margin:10px 0}
-  .error{background:#fee2e2;border:1px solid #fecaca;border-radius:8px;padding:10px;font-size:14px;margin:10px 0;color:#991b1b}
-  .success{background:#dcfce7;border:1px solid #bbf7d0;border-radius:8px;padding:10px;font-size:14px;margin:10px 0;color:#166534}
-  footer{text-align:center;color:#6b7280;padding:28px;font-size:13px}
+  .auth-box{padding:22px;max-width:520px}
+  .auth-box h2{margin:0}
+  /* ---------- cart drawer (Nike/Adidas bag) ---------- */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:none}
+  .drawer-overlay.open{display:block}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:#fff;z-index:95;box-shadow:-12px 0 40px rgba(0,0,0,.2);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
+  .drawer.open{transform:translateX(0)}
+  .drawer header{position:static;border-bottom:1px solid var(--line);padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+  .drawer header h3{margin:0;font-size:18px}
+  .drawer .drawer-body{flex:1;overflow-y:auto;padding:6px 18px}
+  .drawer .drawer-foot{border-top:1px solid var(--line);padding:16px 18px}
+  .delivery-bar{height:8px;background:#f3f4f6;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+  .delivery-bar i{display:block;height:100%;background:var(--green);border-radius:999px}
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:120;opacity:0;transition:all .25s ease;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  /* footer */
+  footer{background:var(--ink);color:#d1d5db;margin-top:40px}
+  .foot{max-width:1280px;margin:0 auto;padding:36px 20px 20px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
+  .foot h4{color:#fff;margin:0 0 10px;font-size:14px}
+  .foot a{display:block;color:#9ca3af;text-decoration:none;font-size:14px;padding:3px 0}
+  .foot a:hover{color:#fff}
+  .foot p{font-size:13px;color:#9ca3af}
+  .foot-bottom{border-top:1px solid #374151;text-align:center;padding:16px;font-size:12px;color:#9ca3af}
+  .voice-card{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+  .voice-card .voice-num{font-size:26px;font-weight:900;letter-spacing:-.5px}
+  /* ---------- fixes (Dec 2026 interactivity audit) ---------- */
+  /* size is required in the product modal: unpicked state + warning */
+  .size-pill.required{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.25)}
+  .size-warn{color:#b91c1c;font-size:13px;font-weight:600;display:none;margin-top:6px}
+  .size-warn.show{display:block}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .shake{animation:shake .3s ease}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:disabled:hover{background:var(--ink)}
+  .qty-row{display:flex;align-items:center;gap:10px;margin:12px 0}
+  .qty-row .qty-btn{width:32px;height:32px}
+  /* checkout modal form */
+  .co-form{display:flex;flex-direction:column;gap:10px;padding:22px}
+  .co-form h2{margin:0;font-size:20px}
+  .co-form input,.co-form textarea{padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;width:100%}
+  .co-form textarea{resize:vertical;min-height:64px}
+  .co-form .pay-row{display:flex;gap:8px;flex-wrap:wrap}
+  .co-form .pay-row label{border:1px solid #d1d5db;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;display:flex;gap:6px;align-items:center}
+  .co-form .pay-row label:has(input:checked){border-color:var(--ink);background:#f3f4f6;font-weight:700}
+  .co-summary{background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .co-summary .row{justify-content:space-between}
+  .co-summary .row span:first-child{color:var(--muted)}
+  /* wishlist modal list */
+  .wl-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:14px}
+  .wl-item img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+  .wl-item .ci-body{flex:1;min-width:0}
+  /* mobile filters: a real drawer button (hidden on desktop) */
+  #filters-btn{display:none}
+  .filters-close{display:none}
+  @media (max-width: 900px){
+    #filters-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer}
+    aside.filters-side{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:96;background:#fff;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;border-radius:0;box-shadow:12px 0 40px rgba(0,0,0,.2)}
+    aside.filters-side.open{transform:translateX(0)}
+    .filters-close{display:block;background:none;border:0;font-size:18px;cursor:pointer;float:right}
+    #filters-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:none}
+    #filters-overlay.open{display:block}
+  }
+  @media (max-width: 900px){
+    .hero{grid-template-columns:1fr}
+    .tiles{grid-template-columns:repeat(3,1fr)}
+    .trust{grid-template-columns:repeat(2,1fr)}
+    .shop{grid-template-columns:1fr}
+    aside.filters-side{position:static}
+    .pm-grid{grid-template-columns:1fr}
+    .pm-grid img{min-height:220px;max-height:280px}
+    .foot{grid-template-columns:1fr 1fr}
+    .voice-card{grid-template-columns:1fr}
+    nav.mainnav{display:none}
+  }
+  @media (max-width: 520px){
+    .tiles{grid-template-columns:repeat(2,1fr)}
+    #grid{grid-template-columns:repeat(2,1fr);gap:10px}
+    .card img{height:150px}
+    .quick-add{display:none}
+    .hdr .hdr-btn.ai span.ai-label{display:none}
+  }
 </style>
 </head>
 <body>
 
+<div class="promo">Free delivery over ₹499 &nbsp;·&nbsp; <b>7-day easy returns</b> &nbsp;·&nbsp; COD available &nbsp;·&nbsp; AI support in 7 languages</div>
+
 <header>
-  <div class="logo">👟 Shoe<span>Store</span></div>
-  <input type="search" id="search" placeholder="Search shoes — try 'running', 'Nike', 'formal'…">
-  <span id="user-name"></span>
-  <button class="hdr-btn ghost" id="cart-btn">🛒 Cart (<span id="cart-count">0</span>)</button>
-  <button class="hdr-btn" id="login-btn">Log in</button>
-  <button class="hdr-btn ghost" id="logout-btn" style="display:none">Log out</button>
+  <div class="hdr">
+    <a class="logo" href="/">Sole<span>Kart</span><em>AI</em></a>
+    <nav class="mainnav" aria-label="Categories" id="top-nav"></nav>
+    <div class="search-wrap">
+      <input type="search" id="search" placeholder="Search shoes — try 'running', 'Nike', 'formal'…" aria-label="Search shoes">
+      <span class="search-ico">🔍</span>
+      <div class="search-suggest" id="search-suggest"></div>
+    </div>
+    <div class="hdr-actions">
+      <button class="hdr-btn ai" id="ask-ai-btn" title="Ask the AI agent">✦ <span class="ai-label">Ask AI</span></button>
+      <button class="icon-btn" id="wishlist-btn" title="Wishlist">♡<span class="badge" id="wishlist-count" style="display:none">0</span></button>
+      <span id="user-name"></span>
+      <button class="icon-btn" id="cart-btn" title="Cart">🛒<span class="badge" id="cart-count">0</span></button>
+      <button class="hdr-btn" id="login-btn">Log in</button>
+      <button class="hdr-btn ghost" id="logout-btn" style="display:none">Log out</button>
+    </div>
+  </div>
 </header>
 
 <div class="hero">
-  <h1>Find shoes that fit your life.</h1>
-  <p>60 shoes — running, sneakers, formal, sports, sandals &amp; boots. Ask our AI agent anything, in your language.</p>
-  <a class="cta" href="#grid">Shop all 60 shoes ↓</a>
-  <p style="margin-top:12px;font-size:13px">📞 Voice support coming soon via Twilio · 💬 Tap “Help” (bottom-right) to chat now</p>
+  <div>
+    <div class="hero-eyebrow">SoleKart · AI-first shoe store</div>
+    <h1>Find shoes that fit <span>your life.</span></h1>
+    <p class="lead">60 shoes — running, sneakers, formal, sports, sandals &amp; boots. Don't scroll forever: ask the AI agent, in your language, and it will find, compare and size them for you.</p>
+    <div class="hero-ctas">
+      <button class="hdr-btn" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop all 60 shoes ↓</button>
+      <button class="hdr-btn ai" id="hero-ask-ai">✦ Ask the AI agent</button>
+    </div>
+    <div class="hero-stats">
+      <div><b>60</b><span>shoes in store</span></div>
+      <div><b>7</b><span>languages</span></div>
+      <div><b>4.6 ★</b><span>average rating</span></div>
+      <div><b>2–4 days</b><span>delivery</span></div>
+    </div>
+  </div>
+  <div class="hero-media">
+    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200&auto=format&fit=crop" alt="Nike Air Zoom Runner — featured shoe">
+    <div class="hero-tag"><b>🔥 Bestseller — Air Zoom Runner</b>₹7,995 · ★ 4.6 · <span style="color:#ea580c;font-weight:700">27% off</span></div>
+  </div>
 </div>
 
-<main>
-  <div class="filters" id="cat-filters"></div>
-  <div class="filters">
-    <select id="brand-filter"><option value="">All brands</option></select>
-    <select id="price-filter">
-      <option value="">Any price</option><option value="0-2000">Under ₹2,000</option>
-      <option value="2000-5000">₹2,000 – ₹5,000</option><option value="5000-10000">₹5,000 – ₹10,000</option>
-      <option value="10000-999999">Above ₹10,000</option>
-    </select>
-    <select id="size-filter"><option value="">Any size</option></select>
-    <select id="gender-filter"><option value="">Everyone</option><option>Men</option><option>Women</option><option>Unisex</option></select>
+<div class="agent-strip">
+  <div class="agent-strip-inner">
+    <div class="agent-ico">✦</div>
+    <div>
+      <h2>Not sure which shoe? Ask the agent — it's the product.</h2>
+      <p>Compares shoes, checks your size, tracks orders, sorts returns — in English, हिन्दी, मराठी, தமிழ் and more. On chat, or on a voice call via Twilio.</p>
+    </div>
+    <button class="hdr-btn ai" id="strip-ask-ai">✦ Chat with the agent</button>
   </div>
+</div>
 
-  <div id="grid"></div>
-  <p class="muted" id="count"></p>
+<div class="tiles" id="cat-tiles" aria-label="Shop by category"></div>
 
-  <section id="track">
-    <h2>📦 Track your order</h2>
-    <div class="row">
-      <input id="order-id" placeholder="Order ID — try ORD1002">
-      <button class="btn" id="track-btn">Track</button>
+<div class="trust">
+  <div>🚚 <div><b>Free delivery</b><span>On orders above ₹499</span></div></div>
+  <div>↩️ <div><b>7-day returns</b><span>Unworn, free size exchange</span></div></div>
+  <div>💵 <div><b>COD available</b><span>UPI · Card · EMI</span></div></div>
+  <div>🔒 <div><b>100% genuine</b><span>Secure checkout</span></div></div>
+</div>
+
+<main class="shop">
+  <aside class="filters-side" id="filters-side" aria-label="Filters">
+    <button class="filters-close" id="filters-close" aria-label="Close filters">✕</button>
+    <h3>Filters</h3>
+    <button class="clear-link" id="clear-filters" style="float:right;margin-top:-18px">Clear all</button>
+    <div class="filter-group"><h4>Category</h4><div id="side-cats"></div></div>
+    <div class="filter-group"><h4>Brand</h4><div id="side-brands"></div></div>
+    <div class="filter-group"><h4>Price</h4><div id="side-prices"></div></div>
+    <div class="filter-group"><h4>Size (UK)</h4><div class="size-pills" id="side-sizes"></div></div>
+    <div class="filter-group"><h4>For</h4><div class="pill-row" id="side-genders"></div></div>
+    <div class="filter-group"><label><span>🔥 40% off or more</span><input type="checkbox" id="discount-filter"></label></div>
+    <button class="btn" id="filters-apply" style="width:100%;margin-top:12px">Apply filters</button>
+  </aside>
+
+  <div>
+    <div class="crumbs">Home / Footwear / <span id="crumb-cat">All shoes</span></div>
+    <div class="toolbar">
+      <button id="filters-btn" aria-label="Open filters">☰ Filters</button>
+      <h2 id="shop-title">All shoes</h2>
+      <span class="muted" id="count"></span>
+      <select id="sort-select" aria-label="Sort products">
+        <option value="recommended">Sort: Recommended</option>
+        <option value="popularity">Popularity</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="discount">Better Discount</option>
+        <option value="rating">Customer Rating</option>
+      </select>
     </div>
-    <div id="track-result" style="margin-top:12px"></div>
-  </section>
+    <div class="chips" id="active-chips"></div>
 
-  <section id="cart-section">
-    <h2>🛒 Your cart</h2>
-    <div id="cart-items"><p class="muted">Your cart is empty. Add shoes from the grid above.</p></div>
-    <div class="row" style="margin-top:12px">
-      <strong id="cart-total"></strong>
-      <button class="btn" id="checkout-btn">Checkout</button>
-      <button class="btn secondary" id="clear-cart-btn">Clear cart</button>
+    <!-- legacy filter controls kept in the DOM: the JS reads these values, the sidebar above is the visible UI -->
+    <div class="legacy-filters" aria-hidden="true">
+      <div id="cat-filters"></div>
+      <select id="brand-filter"><option value="">All brands</option></select>
+      <select id="price-filter">
+        <option value="">Any price</option><option value="0-2000">Under ₹2,000</option>
+        <option value="2000-5000">₹2,000 – ₹5,000</option><option value="5000-10000">₹5,000 – ₹10,000</option>
+        <option value="10000-999999">Above ₹10,000</option>
+      </select>
+      <select id="size-filter"><option value="">Any size</option></select>
+      <select id="gender-filter"><option value="">Everyone</option><option>Men</option><option>Women</option><option>Unisex</option></select>
     </div>
-    <div id="checkout-result"></div>
-    <p class="muted">Checkout requires login — that is on purpose, like a real store.</p>
-  </section>
+
+    <div id="grid"></div>
+
+    <section id="track">
+      <h2>📦 Track your order</h2>
+      <p class="sub">Enter your order ID — or ask the AI agent to track it for you.</p>
+      <div class="row">
+        <input id="order-id" placeholder="Order ID — try ORD1002">
+        <button class="btn" id="track-btn">Track</button>
+        <button class="btn secondary" id="track-ai-btn">✦ Ask AI to track it</button>
+      </div>
+      <div id="track-result" style="margin-top:12px"></div>
+    </section>
+
+    <section id="cart-section">
+      <h2>🛒 Your cart</h2>
+      <p class="sub">Checkout requires login — that is on purpose, like a real store.</p>
+      <div id="cart-items"><p class="muted">Your cart is empty. Add shoes from the grid above.</p></div>
+      <div class="row" style="margin-top:12px">
+        <strong id="cart-total"></strong>
+        <button class="btn" id="checkout-btn">Checkout</button>
+        <button class="btn secondary" id="clear-cart-btn">Clear cart</button>
+      </div>
+      <div id="checkout-result"></div>
+    </section>
+
+    <section>
+      <div class="voice-card">
+        <div>
+          <h2>📞 Prefer to talk? Call the agent.</h2>
+          <p class="sub">Voice support runs on Twilio — the same agent brain as the chat, spoken aloud in your language.</p>
+          <button class="btn lime" id="voice-ask-btn">✦ Ask the agent about voice calls</button>
+        </div>
+        <div>
+          <div class="voice-num">Voice · Twilio</div>
+          <p class="muted">Set <code>TWILIO_PHONE_NUMBER</code> in <code>.env</code> to go live. Until then, try the chat — it answers the same questions.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <h4>👟 SoleKart</h4>
+      <p>An AI-first shoe store. The agent explains, compares, sizes and tracks — in 7 languages, on chat and on voice calls. Built by Chetan Sawale.</p>
+      <p>Demo store — no real payment is taken.</p>
+    </div>
+    <div><h4>Shop</h4><a href="#" data-cat-link="Running">Running</a><a href="#" data-cat-link="Sneakers">Sneakers</a><a href="#" data-cat-link="Formal">Formal</a><a href="#" data-cat-link="Sports">Sports</a><a href="#" data-cat-link="Sandals">Sandals</a><a href="#" data-cat-link="Boots">Boots</a></div>
+    <div><h4>Help</h4><a href="#" id="foot-track">Track order</a><a href="#" id="foot-returns">Returns &amp; refunds</a><a href="#" id="foot-size">Size guide</a><a href="#" id="foot-agent">Talk to the AI agent</a></div>
+    <div><h4>Why SoleKart</h4><a href="#" id="foot-why">AI that knows all 60 shoes</a><a href="#" id="foot-voice">Voice support (Twilio)</a><a href="#" id="foot-lang">7 languages</a></div>
+  </div>
+  <div class="foot-bottom">© 2026 SoleKart demo · Free delivery over ₹499 · 7-day returns · COD · UPI · Card · EMI</div>
+</footer>
+
+<!-- Mobile filters drawer overlay -->
+<div id="filters-overlay"></div>
+
+<!-- Cart drawer -->
+<div class="drawer-overlay" id="cart-overlay"></div>
+<aside class="drawer" id="cart-drawer" aria-label="Shopping bag">
+  <header><h3>🛒 Your bag</h3><button class="icon-btn" id="drawer-close" aria-label="Close cart">✕</button></header>
+  <div class="drawer-body" id="drawer-cart-items"></div>
+  <div class="drawer-foot">
+    <div id="delivery-progress"></div>
+    <div class="delivery-bar"><i id="delivery-fill" style="width:0%"></i></div>
+    <div class="row" style="justify-content:space-between"><strong id="drawer-cart-total"></strong></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="drawer-checkout-btn" style="flex:1">Checkout</button>
+      <button class="btn secondary" id="drawer-clear-btn">Clear</button>
+    </div>
+    <div id="drawer-checkout-result"></div>
+  </div>
+</aside>
 
 <!-- Product detail modal -->
 <div class="modal" id="product-modal"><div class="modal-box" id="product-box"></div></div>
 
 <!-- Auth modal -->
 <div class="modal" id="auth-modal">
-  <div class="modal-box">
-    <h2 style="margin:0">Welcome to ShoeStore</h2>
-    <p class="muted">Log in to check out, track orders and get personalised picks.</p>
+  <div class="modal-box auth-box">
+    <h2>Welcome to SoleKart</h2>
+    <p class="muted">Log in to check out, track orders and get personalised picks from the AI agent.</p>
     <div id="auth-notice"></div>
     <div class="tabs">
       <button class="tab active" data-tab="login">Email login</button>
@@ -143,7 +484,7 @@
     <form class="auth-form" id="form-otp">
       <input type="email" id="otp-email" placeholder="Email" required>
       <button class="btn secondary" type="button" id="send-otp-btn">Send OTP</button>
-      <input type="text" id="otp-code" placeholder="6-digit OTP" maxlength="6">
+      <input type="text" id="otp-code" placeholder="6-digit OTP" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
       <button class="btn" type="submit">Verify OTP &amp; log in</button>
       <p class="muted">Demo mode: the OTP is shown on screen after sending (in production it is emailed, never shown).</p>
     </form>
@@ -153,19 +494,68 @@
   </div>
 </div>
 
-<footer>ShoeStore demo — 60 shoes, AI support agent, Twilio voice ready. Built by Chetan Sawale.</footer>
+<!-- Checkout modal: address + payment, then a real confirmation with a trackable order ID -->
+<div class="modal" id="checkout-modal">
+  <div class="modal-box" style="max-width:560px">
+    <form class="co-form" id="form-checkout">
+      <h2>Checkout</h2>
+      <p class="muted" style="margin:0">Demo checkout — no real payment is taken. Your order gets a real order ID you can track below.</p>
+      <div id="co-notice"></div>
+      <div class="co-summary" id="co-summary"></div>
+      <input type="text" id="co-name" placeholder="Full name" required>
+      <input type="tel" id="co-phone" placeholder="Phone (10 digits)" required inputmode="numeric" maxlength="10">
+      <textarea id="co-address" placeholder="Delivery address — flat, street, area" required></textarea>
+      <div class="row" style="gap:10px">
+        <input type="text" id="co-city" placeholder="City" required style="flex:1;min-width:120px">
+        <input type="text" id="co-pincode" placeholder="PIN code (6 digits)" required inputmode="numeric" maxlength="6" style="flex:1;min-width:120px">
+      </div>
+      <div>
+        <strong style="font-size:14px">Payment method</strong>
+        <div class="pay-row" style="margin-top:6px">
+          <label><input type="radio" name="co-pay" value="UPI"> UPI</label>
+          <label><input type="radio" name="co-pay" value="Card"> Card</label>
+          <label><input type="radio" name="co-pay" value="COD" checked> Cash on Delivery</label>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" type="submit" id="co-place-btn" style="flex:1">Place order</button>
+        <button class="btn secondary" type="button" id="co-cancel-btn">Cancel</button>
+      </div>
+    </form>
+    <div class="co-form" id="co-confirm" style="display:none"></div>
+  </div>
+</div>
+
+<!-- Wishlist modal: the saved shoes, with View / Add / Remove that all work -->
+<div class="modal" id="wishlist-modal">
+  <div class="modal-box" style="max-width:560px">
+    <div class="co-form">
+      <h2>♡ Your wishlist <span class="muted" id="wl-count" style="font-size:14px"></span></h2>
+      <div id="wl-items"></div>
+      <div class="row"><button class="btn secondary" id="wl-close" style="flex:1">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
 
 <script src="/widget.js" data-api=""></script>
 <script>
 /* Demo store front-end. All data comes from the server (/api/products etc.).
  * Auth state is kept in localStorage (token + user) AND in the server's
  * httpOnly cookie — either one is enough for /api/auth/me and /api/checkout.
+ * UI note: the visible filters live in the left sidebar; the original
+ * <select> controls are kept hidden in .legacy-filters and the sidebar
+ * drives them, so loadProducts() below is unchanged in behaviour.
  */
 var API = '';
 var allProducts = [];
 var cart = JSON.parse(localStorage.getItem('saa_cart') || '[]');
+var wishlist = JSON.parse(localStorage.getItem('saa_wishlist') || '[]');
 var currentUser = JSON.parse(localStorage.getItem('saa_user') || 'null');
 var token = localStorage.getItem('saa_token') || '';
+var sortBy = 'recommended';
+var selectedSize = ''; // size picked in the product modal (UK 9 by default)
 
 function headers() {
   var h = { 'Content-Type': 'application/json' };
@@ -191,26 +581,183 @@ function renderAuthUI() {
 function note(html, kind) {
   document.getElementById('auth-notice').innerHTML = html ? '<div class="' + (kind || 'notice') + '">' + html + '</div>' : '';
 }
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2200);
+}
+function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+function offPct(p) { return p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0; }
+
+/* ---------- agent entry points (the agent is the hero) ---------- */
+function askAgent(q) {
+  if (window.SoleKartAgent) window.SoleKartAgent.ask(q);
+  else toast('The AI agent is loading — please try again in a second.');
+}
+/* The chat panel floats above modals/drawers (z-index), so anything that
+ * opens a modal or drawer must close the panel first — otherwise the panel
+ * covers it and the button looks dead. */
+function closeAgentPanel() {
+  if (window.SoleKartAgent && window.SoleKartAgent.close) window.SoleKartAgent.close();
+}
+function showVoiceInfo() {
+  if (window.SoleKartAgent && window.SoleKartAgent.voice) window.SoleKartAgent.voice();
+  else askAgent('Talk to human');
+}
+document.getElementById('ask-ai-btn').onclick = function () { askAgent('Hello! What can you help me with?'); };
+document.getElementById('hero-ask-ai').onclick = function () { askAgent('Recommend shoes for running under ₹5000'); };
+document.getElementById('strip-ask-ai').onclick = function () { askAgent('Help me find the right shoes for me'); };
+document.getElementById('voice-ask-btn').onclick = showVoiceInfo;
+document.getElementById('track-ai-btn').onclick = function () {
+  var id = document.getElementById('order-id').value.trim().toUpperCase();
+  askAgent(id ? ('Track my order ' + id) : 'Track my order ORD1002');
+};
+document.getElementById('foot-agent').onclick = function (e) { e.preventDefault(); askAgent('Hello! What can you help me with?'); };
+document.getElementById('foot-track').onclick = function (e) { e.preventDefault(); document.getElementById('track').scrollIntoView({ behavior: 'smooth' }); };
+document.getElementById('foot-returns').onclick = function (e) { e.preventDefault(); askAgent('What is the return policy for shoes?'); };
+document.getElementById('foot-size').onclick = function (e) { e.preventDefault(); askAgent('What size should I take for running shoes?'); };
+document.getElementById('foot-why').onclick = function (e) { e.preventDefault(); askAgent('What can you do?'); };
+document.getElementById('foot-voice').onclick = function (e) { e.preventDefault(); showVoiceInfo(); };
+document.getElementById('foot-lang').onclick = function (e) { e.preventDefault(); askAgent('मुझे running के लिए जूते बताओ'); };
 
 /* ---------- products ---------- */
 var CATS = ['All', 'Running', 'Sneakers', 'Formal', 'Sports', 'Sandals', 'Boots'];
 var activeCat = 'All';
+var POPULAR_SEARCHES = ['running shoes', 'Nike', 'formal shoes', 'sneakers under 5000', 'white sneakers', 'sandals', 'boots'];
+
+function setCategory(c) {
+  activeCat = c;
+  document.getElementById('crumb-cat').textContent = c === 'All' ? 'All shoes' : c;
+  document.getElementById('shop-title').textContent = c === 'All' ? 'All shoes' : c + ' shoes';
+  buildFilters();
+  loadProducts();
+  document.getElementById('grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function buildFilters() {
+  // Top nav + legacy category buttons (kept for compatibility)
+  var nav = document.getElementById('top-nav');
+  nav.innerHTML = '';
+  CATS.slice(1).forEach(function (c) {
+    var b = document.createElement('button');
+    b.textContent = c; if (c === activeCat) b.classList.add('active');
+    b.onclick = function () { setCategory(c); };
+    nav.appendChild(b);
+  });
   var cf = document.getElementById('cat-filters');
+  cf.innerHTML = '';
   CATS.forEach(function (c) {
     var b = document.createElement('button');
     b.className = 'cat-btn' + (c === activeCat ? ' active' : '');
     b.textContent = c;
-    b.onclick = function () { activeCat = c; buildFilters(); loadProducts(); };
+    b.onclick = function () { setCategory(c); };
     cf.appendChild(b);
   });
+  // Category tiles with a real product photo per category
+  var tiles = document.getElementById('cat-tiles');
+  tiles.innerHTML = '';
+  CATS.slice(1).forEach(function (c) {
+    var first = allProducts.find(function (p) { return p.category === c; });
+    var n = allProducts.filter(function (p) { return p.category === c; }).length;
+    var t = document.createElement('button');
+    t.className = 'tile';
+    t.innerHTML = '<img src="' + (first ? first.image_url : '') + '" alt="' + c + ' shoes" loading="lazy"><span>' + c + '<small>' + n + ' styles</small></span>';
+    t.onclick = function () { setCategory(c); };
+    tiles.appendChild(t);
+  });
+  // Sidebar: category with counts (Myntra-style)
+  var sc = document.getElementById('side-cats');
+  sc.innerHTML = '';
+  CATS.forEach(function (c) {
+    var n = c === 'All' ? allProducts.length : allProducts.filter(function (p) { return p.category === c; }).length;
+    var row = document.createElement('div');
+    row.className = 'filter-row';
+    row.innerHTML = '<label style="padding:0"><input type="radio" name="side-cat" ' + (c === activeCat ? 'checked' : '') + '> ' + c + '</label><span class="cnt">(' + n + ')</span>';
+    row.onclick = function () { setCategory(c); };
+    sc.appendChild(row);
+  });
+  // Sidebar: brands with counts
   var brands = [...new Set(allProducts.map(function (p) { return p.brand; }))].sort();
   var bf = document.getElementById('brand-filter');
   bf.innerHTML = '<option value="">All brands</option>' + brands.map(function (b) { return '<option>' + b + '</option>'; }).join('');
+  var sb = document.getElementById('side-brands');
+  sb.innerHTML = '';
+  brands.forEach(function (b) {
+    var n = allProducts.filter(function (p) { return p.brand === b; }).length;
+    var row = document.createElement('div');
+    row.className = 'filter-row';
+    row.innerHTML = '<label style="padding:0"><input type="radio" name="side-brand" ' + (bf.value === b ? 'checked' : '') + '> ' + b + '</label><span class="cnt">(' + n + ')</span>';
+    row.onclick = function () { bf.value = b; loadProducts(); buildFilters(); };
+    sb.appendChild(row);
+  });
+  // Sidebar: price (same bands as the legacy select)
+  var prices = [['', 'Any price'], ['0-2000', 'Under ₹2,000'], ['2000-5000', '₹2,000 – ₹5,000'], ['5000-10000', '₹5,000 – ₹10,000'], ['10000-999999', 'Above ₹10,000']];
+  var pf = document.getElementById('price-filter');
+  var sp = document.getElementById('side-prices');
+  sp.innerHTML = '';
+  prices.forEach(function (pr) {
+    var row = document.createElement('div');
+    row.className = 'filter-row';
+    row.innerHTML = '<label style="padding:0"><input type="radio" name="side-price" ' + (pf.value === pr[0] ? 'checked' : '') + '> ' + pr[1] + '</label>';
+    row.onclick = function () { pf.value = pr[0]; loadProducts(); buildFilters(); };
+    sp.appendChild(row);
+  });
+  // Sidebar: sizes
   var sf = document.getElementById('size-filter');
-  sf.innerHTML = '<option value="">Any size</option>' + ['UK 6','UK 7','UK 8','UK 9','UK 10','UK 11'].map(function (s) { return '<option>' + s + '</option>'; }).join('');
+  sf.innerHTML = '<option value="">Any size</option>' + ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'].map(function (s) { return '<option>' + s + '</option>'; }).join('');
+  var ss = document.getElementById('side-sizes');
+  ss.innerHTML = '';
+  ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'].forEach(function (s) {
+    var b = document.createElement('button');
+    b.className = 'size-pill' + (sf.value === s ? ' active' : ''); b.textContent = s.replace('UK ', '');
+    b.onclick = function () { sf.value = (sf.value === s ? '' : s); loadProducts(); buildFilters(); };
+    ss.appendChild(b);
+  });
+  // Sidebar: gender
+  var gf = document.getElementById('gender-filter');
+  var sg = document.getElementById('side-genders');
+  sg.innerHTML = '';
+  ['', 'Men', 'Women', 'Unisex'].forEach(function (g) {
+    var b = document.createElement('button');
+    b.className = 'pill' + (gf.value === g ? ' active' : ''); b.textContent = g === '' ? 'Everyone' : g;
+    b.onclick = function () { gf.value = g; loadProducts(); buildFilters(); };
+    sg.appendChild(b);
+  });
+  renderChips();
+  renderWishlistCount();
 }
+
+function renderChips() {
+  var chips = document.getElementById('active-chips');
+  chips.innerHTML = '';
+  function chip(label, clear) {
+    var c = document.createElement('span');
+    c.className = 'chip'; c.textContent = label;
+    var x = document.createElement('button'); x.textContent = '✕'; x.setAttribute('aria-label', 'Remove filter ' + label);
+    x.onclick = clear; c.appendChild(x); chips.appendChild(c);
+  }
+  if (activeCat !== 'All') chip(activeCat, function () { setCategory('All'); });
+  var b = document.getElementById('brand-filter').value; if (b) chip(b, function () { document.getElementById('brand-filter').value = ''; loadProducts(); buildFilters(); });
+  var pr = document.getElementById('price-filter').value; if (pr) chip(pr === '0-2000' ? 'Under ₹2,000' : pr === '10000-999999' ? 'Above ₹10,000' : '₹' + pr.replace('-', ' – ₹'), function () { document.getElementById('price-filter').value = ''; loadProducts(); buildFilters(); });
+  var s = document.getElementById('size-filter').value; if (s) chip(s, function () { document.getElementById('size-filter').value = ''; loadProducts(); buildFilters(); });
+  var g = document.getElementById('gender-filter').value; if (g) chip(g, function () { document.getElementById('gender-filter').value = ''; loadProducts(); buildFilters(); });
+  var q = document.getElementById('search').value.trim(); if (q) chip('“' + q + '”', function () { document.getElementById('search').value = ''; loadProducts(); buildFilters(); });
+  if (document.getElementById('discount-filter').checked) chip('40% off+', function () { document.getElementById('discount-filter').checked = false; loadProducts(); buildFilters(); });
+}
+
+function sortList(list) {
+  var out = list.slice();
+  if (sortBy === 'price-asc') out.sort(function (a, b) { return a.price - b.price; });
+  else if (sortBy === 'price-desc') out.sort(function (a, b) { return b.price - a.price; });
+  else if (sortBy === 'rating') out.sort(function (a, b) { return b.rating - a.rating; });
+  else if (sortBy === 'discount') out.sort(function (a, b) { return offPct(b) - offPct(a); });
+  else if (sortBy === 'popularity') out.sort(function (a, b) { return b.reviews - a.reviews; });
+  return out; // 'recommended' keeps the server order
+}
+
+var loadSeq = 0; // increments per loadProducts() call; stale fetches are dropped
 function loadProducts() {
+  var mySeq = ++loadSeq;
   var q = new URLSearchParams();
   if (activeCat !== 'All') q.set('category', activeCat);
   var b = document.getElementById('brand-filter').value; if (b) q.set('brand', b);
@@ -219,91 +766,356 @@ function loadProducts() {
   var s = document.getElementById('size-filter').value; if (s) q.set('size', s);
   var g = document.getElementById('gender-filter').value; if (g) q.set('gender', g);
   var search = document.getElementById('search').value.trim(); if (search) q.set('search', search);
+  var grid = document.getElementById('grid');
+  grid.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
   fetch(API + '/api/products?' + q.toString())
     .then(function (r) { return r.json(); })
     .then(function (list) {
-      var grid = document.getElementById('grid');
+      if (mySeq !== loadSeq) return; // a newer search/filter already started — drop this stale result
+      // Client-side filters the server has no param for (discount) + sorting.
+      if (document.getElementById('discount-filter').checked) list = list.filter(function (p) { return offPct(p) >= 40; });
+      list = sortList(list);
       document.getElementById('count').textContent = list.length + ' shoes found';
       grid.innerHTML = '';
+      renderChips();
       list.forEach(function (p) {
+        var off = offPct(p);
+        var badge = p.rating >= 4.6 && p.reviews >= 1500 ? '🔥 Bestseller' : (p.reviews < 300 ? '✨ New' : (off >= 40 ? off + '% OFF' : ''));
+        var wished = wishlist.indexOf(p.id) !== -1;
         var d = document.createElement('div');
         d.className = 'card';
-        d.innerHTML = '<img src="' + p.image_url + '" alt="' + p.name + '" loading="lazy">' +
-          '<div class="body"><span class="brand">' + p.brand + ' · ' + p.category + '</span>' +
-          '<span class="name">' + p.name + '</span>' +
-          '<span class="rating">★ ' + p.rating + ' (' + p.reviews.toLocaleString('en-IN') + ' reviews)</span>' +
-          '<span class="price">₹' + p.price.toLocaleString('en-IN') + ' <span class="mrp">₹' + p.mrp.toLocaleString('en-IN') + '</span></span>' +
-          '<span class="muted">' + p.best_for + ' · ' + p.colour + '</span>' +
-          '<button>Add to cart</button></div>';
-        d.querySelector('button').onclick = function (e) { e.stopPropagation(); addToCart(p.id); };
+        d.innerHTML = '<div class="img-wrap"><img src="' + p.image_url + '" alt="' + p.name + '" loading="lazy">' +
+          (badge ? '<span class="badge' + (off >= 40 && badge.indexOf('%') !== -1 ? ' off' : '') + '">' + badge + '</span>' : '') +
+          '<button class="wishlist' + (wished ? ' active' : '') + '" aria-label="Save to wishlist">' + (wished ? '♥' : '♡') + '</button>' +
+          '<button class="quick-add">+ Quick Add</button></div>' +
+          '<div class="body"><span class="brand">' + p.brand + '</span>' +
+          '<span class="name">' + p.name + ' · ' + p.category + '</span>' +
+          '<span class="rating-row"><span class="rating-badge">★ ' + p.rating + '</span> (' + p.reviews.toLocaleString('en-IN') + ' reviews)</span>' +
+          '<span class="price-row"><span class="price">' + inr(p.price) + '</span><span class="mrp">' + inr(p.mrp) + '</span>' +
+          (off ? '<span class="off">' + off + '% off</span>' : '') + '</span>' +
+          '<span class="ship">' + (p.price >= 499 ? 'Free delivery' : 'Delivery in ' + p.deliveryDays + ' days') + ' · ' + p.colour + '</span>' +
+          '<button class="add-btn">Add to Cart</button></div>';
+        d.querySelector('.wishlist').onclick = function (e) { e.stopPropagation(); toggleWishlist(p.id); };
+        // FIX: card buttons used to add the shoe with NO size at all. Like
+        // Nike/Myntra, they now open the product modal so the shopper picks
+        // a UK size (required) before anything goes in the bag.
+        d.querySelector('.quick-add').onclick = function (e) { e.stopPropagation(); openProduct(p.id); };
+        d.querySelector('.add-btn').onclick = function (e) { e.stopPropagation(); openProduct(p.id); };
         d.onclick = function () { openProduct(p.id); };
         grid.appendChild(d);
       });
-      if (!list.length) grid.innerHTML = '<p class="muted">No shoes match those filters. Try clearing the brand or price filter.</p>';
+      if (!list.length) grid.innerHTML = '<div class="empty"><h3 style="margin:0 0 6px">No shoes match those filters</h3><p style="margin:0">Try clearing a filter — or ask the AI agent to find one for you.</p><p><button class="btn" onclick="document.getElementById(\'clear-filters\').click()">Clear all filters</button></p></div>';
+    })
+    .catch(function () {
+      if (mySeq !== loadSeq) return; // stale request — a newer one is already running
+      grid.innerHTML = '<div class="empty">Could not load shoes. Is the server running? (npm run dev)</div>';
     });
 }
+
 function openProduct(id) {
+  closeAgentPanel(); // chat panel floats above the modal — close it first
   fetch(API + '/api/products/' + id).then(function (r) { return r.json(); }).then(function (p) {
+    var off = offPct(p);
+    // FIX: no size is pre-selected any more — the shopper must pick one.
+    // Before this, the modal silently defaulted to UK 9 and "Add to Cart"
+    // worked without any size choice, and card buttons added shoes with no
+    // size at all. Now Add is disabled until a size is picked.
+    selectedSize = '';
+    var modalQty = 1;
     var box = document.getElementById('product-box');
-    box.innerHTML = '<img src="' + p.image_url + '" alt="' + p.name + '">' +
-      '<h2>' + p.name + '</h2><p class="muted">' + p.brand + ' · ' + p.category + ' · ' + p.gender + ' · ★ ' + p.rating + ' (' + p.reviews.toLocaleString('en-IN') + ' reviews)</p>' +
-      '<p><strong>₹' + p.price.toLocaleString('en-IN') + '</strong> <span class="mrp">₹' + p.mrp.toLocaleString('en-IN') + '</span> · ' + p.colour + '</p>' +
-      '<p>' + p.description + '</p>' +
-      '<p>Material: ' + p.material + ' · Sole: ' + p.sole + ' · Best for: ' + p.best_for + '</p>' +
-      '<p>Sizes: ' + p.sizes.join(', ') + ' · ' + (p.stock > 0 ? p.stock + ' in stock' : 'Out of stock') + ' · Delivery in ' + p.deliveryDays + ' days · 7-day return</p>' +
-      '<div class="row"><button class="btn" id="pm-add">Add to cart</button><button class="btn secondary" id="pm-close">Close</button></div>';
-    box.querySelector('#pm-add').onclick = function () { addToCart(p.id); closeModal('product-modal'); };
+    box.innerHTML = '<div class="pm-grid"><img src="' + p.image_url + '" alt="' + p.name + '">' +
+      '<div class="pm-body">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="muted">' + p.brand + ' · ' + p.category + ' · ' + p.gender + '</span>' +
+      '<button class="icon-btn" id="pm-x" aria-label="Close product details" style="width:32px;height:32px;font-size:14px">✕</button></div>' +
+      '<h2>' + p.name + '</h2>' +
+      '<p style="margin:0"><span class="rating-badge">★ ' + p.rating + '</span> <span class="muted">(' + p.reviews.toLocaleString('en-IN') + ' reviews)</span></p>' +
+      '<p style="font-size:20px;margin:10px 0 0"><strong>' + inr(p.price) + '</strong> <span class="muted" style="text-decoration:line-through">' + inr(p.mrp) + '</span>' + (off ? ' <span style="color:#ea580c;font-weight:700">' + off + '% off</span>' : '') + '</p>' +
+      '<p style="margin:6px 0 0">' + p.description + '</p>' +
+      '<div class="fit-note">👟 <strong>Fit note:</strong> ' + (p.specs && p.specs.fit ? p.specs.fit : 'True to size — order your usual UK size.') + '</div>' +
+      '<div class="size-label"><span>Select size (UK) *</span><button type="button" id="pm-size-guide">Size guide</button></div>' +
+      '<div class="size-pills" id="pm-sizes">' + p.sizes.map(function (s) { return '<button class="size-pill" data-size="' + s + '">' + s.replace('UK ', '') + '</button>'; }).join('') + '</div>' +
+      '<div class="size-warn" id="pm-size-warn">Please pick a size first — every shoe needs a UK size.</div>' +
+      '<div class="qty-row"><span style="font-weight:700;font-size:14px">Quantity</span>' +
+      '<button class="qty-btn" id="pm-qty-minus" aria-label="Decrease quantity">−</button><strong id="pm-qty">1</strong>' +
+      '<button class="qty-btn" id="pm-qty-plus" aria-label="Increase quantity">+</button></div>' +
+      '<table class="spec-table"><tr><td>Material</td><td>' + p.material + '</td></tr><tr><td>Sole</td><td>' + p.sole + '</td></tr><tr><td>Best for</td><td>' + p.best_for + '</td></tr><tr><td>Colour</td><td>' + p.colour + '</td></tr></table>' +
+      '<p class="muted">' + (p.stock > 0 ? p.stock + ' in stock' : 'Out of stock') + ' · Delivery in ' + p.deliveryDays + ' days · 7-day return · Free delivery over ₹499</p>' +
+      '<div class="row"><button class="btn" id="pm-add" disabled>Add to Cart — pick a size</button><button class="btn secondary" id="pm-ask">✦ Ask AI about this shoe</button></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn secondary" id="pm-close">Close</button></div>' +
+      '</div></div>';
+    var addBtn = box.querySelector('#pm-add');
+    box.querySelectorAll('#pm-sizes .size-pill').forEach(function (btn) {
+      btn.onclick = function () {
+        selectedSize = btn.dataset.size;
+        box.querySelectorAll('#pm-sizes .size-pill').forEach(function (x) { x.classList.toggle('active', x === btn); x.classList.remove('required'); });
+        box.querySelector('#pm-size-warn').classList.remove('show');
+        addBtn.disabled = false;
+        addBtn.textContent = 'Add to Cart — ' + selectedSize;
+      };
+    });
+    addBtn.onclick = function () {
+      if (!selectedSize) {
+        box.querySelector('#pm-size-warn').classList.add('show');
+        box.querySelectorAll('#pm-sizes .size-pill').forEach(function (x) { x.classList.add('required'); });
+        var pills = box.querySelector('#pm-sizes'); pills.classList.remove('shake'); void pills.offsetWidth; pills.classList.add('shake');
+        return;
+      }
+      addToCart(p.id, selectedSize, modalQty); closeModal('product-modal');
+    };
+    box.querySelector('#pm-qty-minus').onclick = function () { if (modalQty > 1) { modalQty--; box.querySelector('#pm-qty').textContent = modalQty; } };
+    box.querySelector('#pm-qty-plus').onclick = function () { if (modalQty < p.stock) { modalQty++; box.querySelector('#pm-qty').textContent = modalQty; } };
+    box.querySelector('#pm-size-guide').onclick = function () { askAgent('What size should I take for ' + p.name + '?'); };
+    box.querySelector('#pm-ask').onclick = function () { closeModal('product-modal'); askAgent('Tell me about the ' + p.name); };
     box.querySelector('#pm-close').onclick = function () { closeModal('product-modal'); };
+    box.querySelector('#pm-x').onclick = function () { closeModal('product-modal'); };
     document.getElementById('product-modal').classList.add('open');
   });
 }
-window.ShoeStore = { openProduct: openProduct }; // lets the chat widget open a shoe
+window.ShoeStore = { openProduct: openProduct, addToCart: addToCart }; // lets the chat widget open a shoe / add it (via the modal, size required)
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+/* ---------- wishlist ---------- */
+function toggleWishlist(id) {
+  var i = wishlist.indexOf(id);
+  if (i === -1) { wishlist.push(id); toast('♥ Saved to wishlist'); }
+  else { wishlist.splice(i, 1); toast('Removed from wishlist'); }
+  localStorage.setItem('saa_wishlist', JSON.stringify(wishlist));
+  renderWishlistCount();
+  loadProducts();
+}
+function renderWishlistCount() {
+  var el = document.getElementById('wishlist-count');
+  el.textContent = wishlist.length;
+  el.style.display = wishlist.length ? '' : 'none';
+}
+/* FIX: the wishlist button used to dump the list into a toast and ask the
+ * agent about the first item — there was no wishlist to look at. It now
+ * opens a real wishlist view: every saved shoe with View / Add / Remove. */
+function openWishlist() {
+  var box = document.getElementById('wl-items');
+  document.getElementById('wl-count').textContent = wishlist.length ? '(' + wishlist.length + ')' : '';
+  if (!wishlist.length) {
+    box.innerHTML = '<p class="muted">Your wishlist is empty — tap ♡ on any shoe to save it here.</p>';
+  } else {
+    box.innerHTML = '';
+    wishlist.forEach(function (id) {
+      var p = allProducts.find(function (x) { return x.id === id; });
+      if (!p) return;
+      var d = document.createElement('div');
+      d.className = 'wl-item';
+      d.innerHTML = '<img src="' + p.image_url + '" alt=""><div class="ci-body"><strong>' + p.name + '</strong><br><span class="muted">' + p.brand + ' · ' + inr(p.price) + '</span></div>';
+      var view = document.createElement('button'); view.className = 'btn secondary'; view.textContent = 'View'; view.style.padding = '6px 12px';
+      view.onclick = function () { closeModal('wishlist-modal'); openProduct(p.id); };
+      var add = document.createElement('button'); add.className = 'btn'; add.textContent = 'Add to Bag'; add.style.padding = '6px 12px';
+      add.onclick = function () { closeModal('wishlist-modal'); openProduct(p.id); }; // size picker in the modal
+      var rm = document.createElement('button'); rm.className = 'btn secondary'; rm.textContent = 'Remove'; rm.style.padding = '6px 12px';
+      rm.onclick = function () { toggleWishlist(p.id); openWishlist(); };
+      d.appendChild(view); d.appendChild(add); d.appendChild(rm);
+      box.appendChild(d);
+    });
+  }
+  document.getElementById('wishlist-modal').classList.add('open');
+}
+document.getElementById('wishlist-btn').onclick = openWishlist;
+document.getElementById('wl-close').onclick = function () { closeModal('wishlist-modal'); };
+
 /* ---------- cart ---------- */
-function addToCart(id) {
-  var item = cart.find(function (c) { return c.id === id; });
-  if (item) item.qty++; else cart.push({ id: id, qty: 1 });
+function addToCart(id, size, qty) {
+  // Size is mandatory: callers that don't have one (card buttons, agent
+  // cards) open the product modal instead of calling this directly.
+  if (!size) { openProduct(id); return; }
+  qty = Math.max(1, qty || 1);
+  var item = cart.find(function (c) { return c.id === id && (c.size || '') === (size || ''); });
+  if (item) item.qty += qty; else cart.push({ id: id, qty: qty, size: size || '' });
   localStorage.setItem('saa_cart', JSON.stringify(cart));
   renderCart();
+  var p = allProducts.find(function (x) { return x.id === id; });
+  toast('✓ Added to bag' + (p ? ' — ' + p.name + (size ? ' (' + size + ')' : '') : ''));
+}
+function cartLine(c) {
+  var p = allProducts.find(function (x) { return x.id === c.id; });
+  return { p: p, total: p ? p.price * c.qty : 0 };
 }
 function renderCart() {
   var count = cart.reduce(function (a, c) { return a + c.qty; }, 0);
   document.getElementById('cart-count').textContent = count;
+  var total = 0;
+  cart.forEach(function (c) { total += cartLine(c).total; });
+  // Main cart section
   var box = document.getElementById('cart-items');
-  if (!cart.length) { box.innerHTML = '<p class="muted">Your cart is empty. Add shoes from the grid above.</p>'; document.getElementById('cart-total').textContent = ''; return; }
-  var total = 0; box.innerHTML = '';
-  cart.forEach(function (c) {
-    var p = allProducts.find(function (x) { return x.id === c.id; });
-    if (!p) return;
-    total += p.price * c.qty;
-    var d = document.createElement('div');
-    d.className = 'cart-item';
-    d.innerHTML = '<span>' + p.name + ' (' + p.brand + ') × ' + c.qty + ' — ₹' + (p.price * c.qty).toLocaleString('en-IN') + '</span>';
-    var rm = document.createElement('button');
-    rm.className = 'btn secondary'; rm.textContent = 'Remove'; rm.style.padding = '4px 10px';
-    rm.onclick = function () { cart = cart.filter(function (x) { return x.id !== c.id; }); localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart(); };
-    d.appendChild(rm); box.appendChild(d);
-  });
-  document.getElementById('cart-total').textContent = 'Total: ₹' + total.toLocaleString('en-IN');
+  var totalEl = document.getElementById('cart-total');
+  if (!cart.length) { box.innerHTML = '<p class="muted">Your cart is empty. Add shoes from the grid above.</p>'; totalEl.textContent = ''; }
+  else {
+    box.innerHTML = ''; totalEl.textContent = 'Total: ' + inr(total);
+    cart.forEach(function (c) { box.appendChild(cartRow(c)); });
+  }
+  // Drawer
+  var dbox = document.getElementById('drawer-cart-items');
+  var dtotal = document.getElementById('drawer-cart-total');
+  if (!cart.length) { dbox.innerHTML = '<p class="muted" style="padding:16px 0">Your bag is empty.</p>'; dtotal.textContent = ''; }
+  else {
+    dbox.innerHTML = '';
+    var mrpTotal = 0;
+    cart.forEach(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); if (p) mrpTotal += p.mrp * c.qty; });
+    dtotal.innerHTML = 'Subtotal: ' + inr(total) + (mrpTotal > total ? ' <span style="color:#15803d;font-weight:700">· You save ' + inr(mrpTotal - total) + ' on MRP</span>' : '');
+    cart.forEach(function (c) { dbox.appendChild(cartRow(c)); });
+  }
+  var pct = Math.min(100, Math.round(total / 499 * 100));
+  document.getElementById('delivery-fill').style.width = pct + '%';
+  document.getElementById('delivery-progress').innerHTML = total >= 499
+    ? '<strong style="color:#15803d">🎉 You get FREE delivery!</strong>'
+    : 'Add <strong>' + inr(499 - total) + '</strong> more for FREE delivery';
 }
-document.getElementById('checkout-btn').onclick = function () {
+function cartRow(c) {
+  var p = allProducts.find(function (x) { return x.id === c.id; });
+  if (!p) return document.createElement('div');
+  var d = document.createElement('div');
+  d.className = 'cart-item';
+  d.innerHTML = '<img src="' + p.image_url + '" alt=""><div class="ci-body"><strong>' + p.name + '</strong><br><span class="muted">' + p.brand + (c.size ? ' · ' + c.size : '') + ' · ' + inr(p.price) + ' each</span></div>' +
+    '<button class="qty-btn" data-q="-1" aria-label="Decrease quantity">−</button><span>' + c.qty + '</span><button class="qty-btn" data-q="1" aria-label="Increase quantity">+</button>' +
+    '<strong>' + inr(p.price * c.qty) + '</strong>';
+  d.querySelectorAll('.qty-btn').forEach(function (btn) {
+    btn.onclick = function () {
+      c.qty += Number(btn.dataset.q);
+      if (c.qty <= 0) cart = cart.filter(function (x) { return x !== c; });
+      localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart();
+    };
+  });
+  var rm = document.createElement('button');
+  rm.className = 'btn secondary'; rm.textContent = 'Remove'; rm.style.padding = '5px 10px';
+  rm.onclick = function () { cart = cart.filter(function (x) { return x !== c; }); localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart(); };
+  d.appendChild(rm);
+  return d;
+}
+function openDrawer() { closeAgentPanel(); document.getElementById('cart-drawer').classList.add('open'); document.getElementById('cart-overlay').classList.add('open'); }
+function closeDrawer() { document.getElementById('cart-drawer').classList.remove('open'); document.getElementById('cart-overlay').classList.remove('open'); }
+/* FIX: on mobile the filters were a static stack above the grid — no drawer,
+ * no way to reach the shoes without scrolling past every filter. There is
+ * now a Filters button that opens the sidebar as a slide-over drawer. */
+function openFiltersDrawer() { document.getElementById('filters-side').classList.add('open'); document.getElementById('filters-overlay').classList.add('open'); }
+function closeFiltersDrawer() { document.getElementById('filters-side').classList.remove('open'); document.getElementById('filters-overlay').classList.remove('open'); }
+/* FIX: Esc used to do nothing — modals, the drawer and the chat panel could
+ * only be closed by finding their own ✕. Esc now closes the topmost one. */
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('product-modal').classList.contains('open')) closeModal('product-modal');
+  else if (document.getElementById('auth-modal').classList.contains('open')) closeModal('auth-modal');
+  else if (document.getElementById('checkout-modal').classList.contains('open')) closeModal('checkout-modal');
+  else if (document.getElementById('wishlist-modal').classList.contains('open')) closeModal('wishlist-modal');
+  else if (document.getElementById('cart-drawer').classList.contains('open')) closeDrawer();
+  else if (document.getElementById('filters-side').classList.contains('open')) closeFiltersDrawer();
+  else closeAgentPanel();
+});
+document.getElementById('cart-btn').onclick = openDrawer;
+document.getElementById('drawer-close').onclick = closeDrawer;
+document.getElementById('cart-overlay').onclick = closeDrawer;
+
+/* FIX: checkout used to place the order in one click — no address, no
+ * payment choice, and the order ID it returned could not be tracked (the
+ * server never stored it). It now opens a real checkout step: address +
+ * payment, then a confirmation with the order ID and a working Track button.
+ * The server persists the order, so tracking the new ID works. */
+function cartTotals() {
+  var subtotal = 0, mrpTotal = 0;
+  cart.forEach(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); if (p) { subtotal += p.price * c.qty; mrpTotal += p.mrp * c.qty; } });
+  var deliveryFee = subtotal >= 499 || !subtotal ? 0 : 49;
+  return { subtotal: subtotal, mrpTotal: mrpTotal, deliveryFee: deliveryFee, total: subtotal + deliveryFee };
+}
+function openCheckout() {
+  closeAgentPanel();
+  closeDrawer();
   var out = document.getElementById('checkout-result');
   if (!currentUser) { note('Please log in to check out.'); openAuth('login'); return; }
+  // The signup screen promises OTP verification "to unlock full access" —
+  // enforce it here instead of letting unverified accounts check out.
+  if (currentUser.emailVerified === false) {
+    document.getElementById('otp-email').value = currentUser.email || '';
+    note('Please verify your email with OTP first — it takes 30 seconds.', 'error');
+    openAuth('otp');
+    return;
+  }
   if (!cart.length) { out.innerHTML = '<div class="notice">Your cart is empty.</div>'; return; }
-  var items = cart.map(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); return { id: c.id, qty: c.qty, price: p ? p.price : 0 }; });
-  fetch(API + '/api/checkout', { method: 'POST', headers: headers(), body: JSON.stringify({ items: items }) })
+  var t = cartTotals();
+  var lines = cart.map(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); return p ? p.name + (c.size ? ' (' + c.size + ')' : '') + ' × ' + c.qty + ' — ' + inr(p.price * c.qty) : ''; }).join('<br>');
+  document.getElementById('co-summary').innerHTML =
+    '<div style="font-weight:700;margin-bottom:6px">Order summary (' + cart.reduce(function (a, c) { return a + c.qty; }, 0) + ' items)</div>' + lines +
+    '<div class="row" style="margin-top:8px"><span>Subtotal</span><strong>' + inr(t.subtotal) + '</strong></div>' +
+    '<div class="row"><span>Delivery</span><strong>' + (t.deliveryFee ? inr(t.deliveryFee) : 'FREE') + '</strong></div>' +
+    (t.mrpTotal > t.subtotal ? '<div class="row"><span>You save on MRP</span><strong style="color:#15803d">' + inr(t.mrpTotal - t.subtotal) + '</strong></div>' : '') +
+    '<div class="row" style="border-top:1px solid #e5e7eb;padding-top:6px;margin-top:6px"><span><strong>Total to pay</strong></span><strong>' + inr(t.total) + '</strong></div>';
+  document.getElementById('co-name').value = currentUser.name || '';
+  document.getElementById('co-notice').innerHTML = '';
+  document.getElementById('form-checkout').style.display = '';
+  document.getElementById('co-confirm').style.display = 'none';
+  document.getElementById('checkout-modal').classList.add('open');
+}
+function doCheckout() { openCheckout(); }
+document.getElementById('checkout-btn').onclick = function () { doCheckout(); };
+document.getElementById('drawer-checkout-btn').onclick = function () { doCheckout(); };
+document.getElementById('co-cancel-btn').onclick = function () { closeModal('checkout-modal'); };
+document.getElementById('checkout-modal').addEventListener('click', function (e) { if (e.target === this) closeModal('checkout-modal'); });
+document.getElementById('form-checkout').onsubmit = function (e) {
+  e.preventDefault();
+  var notice = document.getElementById('co-notice');
+  var name = document.getElementById('co-name').value.trim();
+  var phone = document.getElementById('co-phone').value.trim();
+  var address = document.getElementById('co-address').value.trim();
+  var city = document.getElementById('co-city').value.trim();
+  var pin = document.getElementById('co-pincode').value.trim();
+  var pay = (document.querySelector('input[name="co-pay"]:checked') || {}).value || '';
+  if (!name || !address || !city) { notice.innerHTML = '<div class="error">Please fill in your name, address and city.</div>'; return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { notice.innerHTML = '<div class="error">Enter a valid 10-digit phone number starting with 6–9.</div>'; return; }
+  if (!/^\d{6}$/.test(pin)) { notice.innerHTML = '<div class="error">Enter a valid 6-digit PIN code.</div>'; return; }
+  var items = cart.map(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); return { id: c.id, qty: c.qty, size: c.size || '', price: p ? p.price : 0 }; });
+  var btn = document.getElementById('co-place-btn');
+  btn.disabled = true; btn.textContent = 'Placing order…';
+  fetch(API + '/api/checkout', { method: 'POST', headers: headers(), body: JSON.stringify({ items: items, name: name, phone: phone, address: address + ', ' + city + ' ' + pin, payment: pay }) })
     .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
     .then(function (res) {
-      if (res.status !== 200) { out.innerHTML = '<div class="error">' + (res.d.error || 'Checkout failed.') + '</div>'; return; }
-      out.innerHTML = '<div class="success">' + res.d.message + ' Order total: ₹' + res.d.total.toLocaleString('en-IN') + '</div>';
+      btn.disabled = false; btn.textContent = 'Place order';
+      if (res.status === 401) { closeModal('checkout-modal'); note('Your session expired — please log in again.', 'error'); openAuth('login'); return; }
+      if (res.status !== 200) { notice.innerHTML = '<div class="error">' + (res.d.error || 'Checkout failed.') + '</div>'; return; }
+      var d = res.d;
+      document.getElementById('form-checkout').style.display = 'none';
+      var conf = document.getElementById('co-confirm');
+      conf.style.display = '';
+      conf.innerHTML = '<h2>✓ Order placed!</h2>' +
+        '<div class="success">Thank you, ' + name + '! Your order <strong>' + d.orderId + '</strong> is confirmed.' +
+        '<br>Total paid: <strong>' + inr(d.total) + '</strong> (' + pay + ') · Delivery to ' + city + ' ' + pin +
+        '<br>Delivery is free on orders above ₹499. A confirmation would normally be emailed to you.</div>' +
+        '<p class="muted">Your order ID works in the tracker below — it was saved on the server, not just shown on screen.</p>' +
+        '<div class="row"><button class="btn" id="co-track-btn" style="flex:1">📦 Track ' + d.orderId + '</button>' +
+        '<button class="btn secondary" id="co-done-btn">Continue shopping</button></div>';
+      document.getElementById('co-track-btn').onclick = function () {
+        closeModal('checkout-modal');
+        document.getElementById('order-id').value = d.orderId;
+        document.getElementById('track').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('track-btn').click();
+      };
+      document.getElementById('co-done-btn').onclick = function () { closeModal('checkout-modal'); };
+      document.getElementById('checkout-result').innerHTML = '<div class="success">' + d.message + ' Order total: ' + inr(d.total) + ' — track it with ID ' + d.orderId + ' below.</div>';
+      document.getElementById('drawer-checkout-result').innerHTML = '';
+      document.getElementById('order-id').value = d.orderId;
       cart = []; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart();
+      toast('✓ Order placed — ' + d.orderId);
+    })
+    .catch(function () {
+      btn.disabled = false; btn.textContent = 'Place order';
+      notice.innerHTML = '<div class="error">Could not reach the server. Is it running? (npm run dev)</div>';
     });
 };
 document.getElementById('clear-cart-btn').onclick = function () { cart = []; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart(); };
-document.getElementById('cart-btn').onclick = function () { document.getElementById('cart-section').scrollIntoView({ behavior: 'smooth' }); };
+document.getElementById('drawer-clear-btn').onclick = function () { cart = []; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart(); };
 
 /* ---------- order tracking ---------- */
+var TRACK_STEPS = ['Placed', 'Packed', 'Shipped', 'Out for delivery', 'Delivered'];
+function trackStatusIndex(status) {
+  if (/delivered/i.test(status)) return 4;
+  if (/out for delivery/i.test(status)) return 3;
+  if (/shipped/i.test(status)) return 2;
+  if (/packed/i.test(status)) return 1;
+  return 0;
+}
 document.getElementById('track-btn').onclick = function () {
   var id = document.getElementById('order-id').value.trim().toUpperCase();
   var out = document.getElementById('track-result');
@@ -312,13 +1124,17 @@ document.getElementById('track-btn').onclick = function () {
     .then(function (res) {
       if (res.status !== 200) { out.innerHTML = '<div class="error">' + res.d.error + '</div>'; return; }
       var o = res.d;
+      var idx = trackStatusIndex(o.status);
       out.innerHTML = '<div class="success"><strong>' + o.id + ' — ' + o.status + '</strong><br>' + o.itemNames.join(', ') +
-        '<br>Total ₹' + o.total.toLocaleString('en-IN') + ' · Placed ' + o.placedOn + '<br>' + o.tracking + '</div>';
+        '<br>Total ' + inr(o.total) + ' · Placed ' + o.placedOn + '<br>' + o.tracking + '</div>' +
+        '<div class="timeline">' + TRACK_STEPS.map(function (s, i) { return '<div class="' + (i <= idx ? 'done' : '') + '">' + (i <= idx ? '✓ ' : '') + s + '</div>'; }).join('') + '</div>';
     });
 };
 
 /* ---------- auth ---------- */
 function openAuth(tab) {
+  closeAgentPanel(); // chat panel floats above the auth modal — close it first
+  closeDrawer();
   if (tab) switchTab(tab);
   document.getElementById('auth-modal').classList.add('open');
 }
@@ -332,6 +1148,7 @@ document.getElementById('auth-close').onclick = function () { closeModal('auth-m
 document.getElementById('logout-btn').onclick = function () {
   fetch(API + '/api/auth/logout', { method: 'POST', headers: headers() });
   clearSession();
+  toast('Logged out. Your bag was kept for next time.');
 };
 function authError(res, fallback) {
   return res.d && res.d.error ? res.d.error : fallback;
@@ -354,19 +1171,44 @@ document.getElementById('form-signup').onsubmit = function (e) {
     .then(function (res) {
       if (res.status !== 201) { note(authError(res, 'Sign-up failed.'), 'error'); return; }
       saveSession(res.d.user, res.d.token);
-      note('Account created for ' + res.d.user.name + '. Verify your email with OTP to unlock full access.', 'success');
-      setTimeout(function () { closeModal('auth-modal'); note(''); }, 1200);
+      // FIX: the old code said "verify with OTP to unlock full access" and
+      // then closed the modal — nothing ever asked for the OTP. Now signup
+      // switches straight to the OTP tab, pre-fills the new email and sends
+      // the code, so verification actually happens.
+      note('Account created for ' + res.d.user.name + '. Enter the OTP to verify your email.', 'success');
+      document.getElementById('otp-email').value = res.d.user.email;
+      switchTab('otp');
+      document.getElementById('send-otp-btn').click();
     });
 };
+var otpCooldown = null;
+function startOtpCooldown(btn) {
+  var left = 30;
+  btn.disabled = true;
+  btn.textContent = 'Resend OTP in ' + left + 's';
+  clearInterval(otpCooldown);
+  otpCooldown = setInterval(function () {
+    left--;
+    if (left <= 0) { clearInterval(otpCooldown); btn.disabled = false; btn.textContent = 'Send OTP'; }
+    else btn.textContent = 'Resend OTP in ' + left + 's';
+  }, 1000);
+}
 document.getElementById('send-otp-btn').onclick = function () {
   var email = document.getElementById('otp-email').value.trim();
   if (!email) { note('Enter your email first.', 'error'); return; }
+  var btn = document.getElementById('send-otp-btn');
   fetch(API + '/api/auth/send-otp', { method: 'POST', headers: headers(), body: JSON.stringify({ email: email }) })
     .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
     .then(function (res) {
+      // FIX: the server rate-limits resends (30s) with a 429, but the old
+      // button gave no feedback — it looked dead. Now 429 shows the message
+      // and the button counts down; a good send does the same.
+      if (res.status === 429) { note(authError(res, 'OTP just sent — please wait a moment.'), 'error'); startOtpCooldown(btn); return; }
       if (res.status !== 200) { note(authError(res, 'Could not send OTP.'), 'error'); return; }
       // DEMO MODE ONLY: the server returns the OTP so you can test without email.
       note(res.d.otp ? 'Demo mode — your OTP is: <strong>' + res.d.otp + '</strong> (in production this is emailed, never shown).' : 'OTP sent to your email. Valid for 10 minutes.', 'success');
+      startOtpCooldown(btn);
+      document.getElementById('otp-code').focus();
     });
 };
 document.getElementById('form-otp').onsubmit = function (e) {
@@ -381,13 +1223,67 @@ document.getElementById('form-otp').onsubmit = function (e) {
     });
 };
 
+/* ---------- search suggestions (Nike-style popular searches) ---------- */
+var suggestBox = document.getElementById('search-suggest');
+function showSuggest() {
+  var q = document.getElementById('search').value.trim().toLowerCase();
+  // FIX: the old filter compared the lowercased query against mixed-case
+  // terms ('Nike'.indexOf('nike') === -1), so typing "nike" showed no
+  // suggestions at all. Compare lowercased against lowercased.
+  var terms = POPULAR_SEARCHES.filter(function (t) { return !q || t.toLowerCase().indexOf(q) !== -1; });
+  if (!terms.length) { suggestBox.classList.remove('open'); return; }
+  suggestBox.innerHTML = '<div class="suggest-label">Popular right now</div>' + terms.map(function (t) { return '<button type="button" data-q="' + t + '">🔍 ' + t + '</button>'; }).join('');
+  suggestBox.querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { document.getElementById('search').value = b.dataset.q; suggestBox.classList.remove('open'); loadProducts(); buildFilters(); };
+  });
+  suggestBox.classList.add('open');
+}
+// FIX: every keystroke used to fire a fetch + skeleton flash, and slow
+// responses could arrive out of order and show stale results. Debounce the
+// search; loadProducts() below ignores any response that is no longer the
+// latest (see loadSeq).
+var searchTimer = null;
+document.getElementById('search').addEventListener('focus', showSuggest);
+document.getElementById('search').addEventListener('input', function () {
+  showSuggest();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadProducts, 250);
+});
+document.addEventListener('click', function (e) { if (!e.target.closest('.search-wrap')) suggestBox.classList.remove('open'); });
+
+/* ---------- footer category links ---------- */
+document.querySelectorAll('[data-cat-link]').forEach(function (a) {
+  a.onclick = function (e) { e.preventDefault(); setCategory(a.dataset.catLink); };
+});
+
 /* ---------- init ---------- */
 ['brand-filter', 'price-filter', 'size-filter', 'gender-filter'].forEach(function (id) {
   document.getElementById(id).addEventListener('change', loadProducts);
 });
-document.getElementById('search').addEventListener('input', loadProducts);
+document.getElementById('sort-select').addEventListener('change', function (e) { sortBy = e.target.value; loadProducts(); });
+document.getElementById('discount-filter').addEventListener('change', loadProducts);
+document.getElementById('clear-filters').onclick = function () {
+  activeCat = 'All';
+  document.getElementById('brand-filter').value = '';
+  document.getElementById('price-filter').value = '';
+  document.getElementById('size-filter').value = '';
+  document.getElementById('gender-filter').value = '';
+  document.getElementById('search').value = '';
+  document.getElementById('discount-filter').checked = false;
+  // FIX: Clear all used to leave the sort order (e.g. "Price: High to Low")
+  // in place, so the grid still looked filtered after clearing.
+  sortBy = 'recommended'; document.getElementById('sort-select').value = 'recommended';
+  document.getElementById('crumb-cat').textContent = 'All shoes';
+  document.getElementById('shop-title').textContent = 'All shoes';
+  buildFilters(); loadProducts();
+};
+document.getElementById('filters-btn').onclick = openFiltersDrawer;
+document.getElementById('filters-close').onclick = closeFiltersDrawer;
+document.getElementById('filters-overlay').onclick = closeFiltersDrawer;
+document.getElementById('filters-apply').onclick = function () { closeFiltersDrawer(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 document.getElementById('product-modal').addEventListener('click', function (e) { if (e.target === this) closeModal('product-modal'); });
 document.getElementById('auth-modal').addEventListener('click', function (e) { if (e.target === this) closeModal('auth-modal'); });
+document.getElementById('wishlist-modal').addEventListener('click', function (e) { if (e.target === this) closeModal('wishlist-modal'); });
 
 // Google sign-in status from the redirect (?google=ok / ?google_error=...)
 var params = new URLSearchParams(window.location.search);
