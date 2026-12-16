@@ -198,3 +198,41 @@ Agent/auth/server logic untouched.
 - Honest limit: no browser click-through was available, so hover Quick
   View, drawer/modal motion and the mobile layout were verified by code
   audit + ID/syntax/API checks, not by clicking in a browser.
+
+## 7. Distinctly SoleKart — not exactly AJIO (16 Dec 2026)
+
+User direction: AJIO as inspiration for product display, minimalist UI,
+but "dontt want exactly same" — inspired by AJIO, distinctly SoleKart.
+
+Kept from the AJIO inspiration: white/black/grey minimalist system, clean
+4/3/2-column product grid, large image, brand small uppercase grey → name
+→ bold price + struck MRP + discount → rating, left filters, whitespace,
+no clutter.
+
+Made distinctly SoleKart:
+- **Own accent system:** AJIO-like teal `#0f766e` removed everywhere.
+  Black primary + lime `#C8F04A` used sparingly and accessibly — lime
+  backgrounds with black text for AI elements and discount/savings tags,
+  never lime text on white.
+- **Header identity:** SoleKart wordmark with lime sole-dot mark,
+  prominent black "AI Help" pill with lime dot, search placeholder
+  "Search shoes or ask AI…", category links with grey style counts.
+- **Agent-first hero:** "Not sure which shoe? Ask SoleKart AI." (lime
+  highlight), Hindi/Marathi/English subline, working example query chips
+  (running under ₹5,000, wide-feet size help, track order, Hindi query)
+  that open chat with that query, black Ask AI + outlined Shop now,
+  single image with rounded corners and lime offset shadow.
+- **Product cards:** rounded 12px image corners (vs AJIO sharp),
+  black-on-lime discount tag, size-range hint line, "Ask AI about this
+  shoe →" link opening chat prefilled about that shoe, solid black pill
+  Add to Bag (vs AJIO outlined), wishlist heart, hover Quick View kept.
+- **Typography/spacing/footer:** larger hero type, tighter card text,
+  footer carries the agent pitch line and all 7 languages by name.
+- **Chat identity:** black header, lime AI avatar/status dot, "SoleKart
+  AI" name, visible language picker, agent cards in the new card style
+  (rounded, black-on-lime discount, solid black Add to Bag).
+
+Behaviour preserved exactly (see §6 list). Agent/auth/server untouched.
+Verification in TEST_LOG.md Part 6. Honest limit: no browser
+click-through — hero chips, Ask-AI card links and hover states were
+code-audited + API/syntax/ID-checked, not clicked in a browser.

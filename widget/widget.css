@@ -1,14 +1,16 @@
 /* widget.css — Support AI chat widget (SoleKart).
- * AJIO-inspired minimalist system (16 Dec 2026): white surfaces, black
- * primary text/buttons, grey secondary text, one accent (dark teal) only
- * for discount emphasis. Thin dividers, no glow/gradient. All IDs, classes
- * and behaviour hooks unchanged; panel z-index stays above the storefront
- * and the store closes it before opening any modal/drawer. */
+ * Distinctly SoleKart (16 Dec 2026): AJIO-inspired minimalist surfaces
+ * (white/black/grey, thin dividers) with SoleKart identity — black primary
+ * + lime #C8F04A backgrounds with black text for AI/discount elements,
+ * never lime text on white. All IDs/classes/behaviour hooks unchanged;
+ * panel z-index stays above the storefront and the store closes it before
+ * opening any modal/drawer. */
 :root {
   --saa-ink: #111;
   --saa-muted: #767676;
   --saa-line: #e6e6e6;
-  --saa-accent: #0f766e;
+  --saa-accent: #111;
+  --saa-lime: #C8F04A;
 }
 
 /* --- Floating button: plain black pill --- */
@@ -23,38 +25,38 @@
 #saa-btn:hover { background: #333; }
 #saa-btn .saa-spark { display: none; }
 #saa-btn .saa-btn-sub { display: none; }
-#saa-btn .saa-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; flex: none; }
+#saa-btn .saa-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--saa-lime); flex: none; }
 
 /* --- Panel --- */
 #saa-panel {
   position: fixed; right: 18px; bottom: 76px; z-index: 9999;
   width: min(390px, calc(100vw - 36px)); height: 560px; max-height: calc(100vh - 104px);
-  background: #fff; border: 1px solid var(--saa-line); border-radius: 8px;
+  background: #fff; border: 1px solid var(--saa-line); border-radius: 16px;
   box-shadow: 0 16px 44px rgba(0, 0, 0, .16);
   display: flex; flex-direction: column; overflow: hidden;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--saa-ink);
 }
 #saa-head {
-  background: #fff; color: #111; padding: 14px 16px;
+  background: #111; color: #fff; padding: 14px 16px;
   border-bottom: 1px solid var(--saa-line);
   display: flex; align-items: center; gap: 10px;
 }
 #saa-head .saa-avatar {
   width: 34px; height: 34px; border-radius: 50%; flex: none;
-  background: #111; color: #fff;
+  background: var(--saa-lime); color: #111;
   display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 700; letter-spacing: .5px;
+  font-size: 11px; font-weight: 800; letter-spacing: .5px;
 }
 #saa-head .saa-head-text { flex: 1; min-width: 0; }
 #saa-head strong { font-size: 14px; display: block; font-weight: 700; }
-#saa-head .saa-status { font-size: 11px; color: var(--saa-muted); display: flex; align-items: center; gap: 5px; }
-#saa-head .saa-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--saa-accent); display: inline-block; }
+#saa-head .saa-status { font-size: 11px; color: #d4d4d4; display: flex; align-items: center; gap: 5px; }
+#saa-head .saa-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--saa-lime); display: inline-block; }
 #saa-head .saa-voice {
-  background: #fff; color: #111; border: 1px solid #111;
-  border-radius: 4px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  background: #111; color: #fff; border: 1px solid #fff;
+  border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
-#saa-head .saa-voice:hover { background: #111; color: #fff; }
-#saa-close { background: none; border: 0; color: #111; font-size: 15px; cursor: pointer; padding: 4px; }
+#saa-head .saa-voice:hover { background: var(--saa-lime); color: #111; border-color: var(--saa-lime); }
+#saa-close { background: none; border: 0; color: #fff; font-size: 15px; cursor: pointer; padding: 4px; }
 #saa-lang { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--saa-line); background: #fff; }
 .saa-lang-btn { border: 1px solid #ccc; background: #fff; color: #111; border-radius: 999px; padding: 4px 11px; font-size: 12px; cursor: pointer; }
 .saa-lang-btn:hover { border-color: #111; }
@@ -72,25 +74,25 @@
   align-self: flex-start; text-align: left; background: #fff; border: 1px solid #ccc;
   color: #111; border-radius: 999px; padding: 7px 13px; font-size: 13px; cursor: pointer; max-width: 92%;
 }
-.saa-suggest:hover { border-color: #111; }
-/* Product cards inline in agent answers — AJIO order: name, meta, price, rating */
+.saa-suggest:hover { border-color: #111; background: var(--saa-lime); }
+/* Product cards inline in agent answers — SoleKart card order: name, meta, price, rating */
 .saa-card {
   align-self: flex-start; display: flex; gap: 12px; background: #fff;
-  border: 1px solid var(--saa-line); border-radius: 4px; padding: 10px; width: 94%;
+  border: 1px solid var(--saa-line); border-radius: 12px; padding: 10px; width: 94%;
   cursor: pointer; font-size: 13px;
 }
 .saa-card:hover { border-color: #111; }
-.saa-card img { width: 64px; height: 80px; object-fit: cover; flex: none; background: #f5f5f5; }
+.saa-card img { width: 64px; height: 80px; object-fit: cover; flex: none; background: #f5f5f5; border-radius: 8px; }
 .saa-card .saa-card-body { min-width: 0; flex: 1; }
 .saa-card .saa-card-name { font-weight: 600; font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .saa-card .saa-card-meta { color: var(--saa-muted); font-size: 12px; display: block; margin-top: 1px; }
 .saa-card .saa-card-price { font-weight: 700; font-size: 13px; }
 .saa-card .saa-card-mrp { color: var(--saa-muted); text-decoration: line-through; font-weight: 400; font-size: 12px; }
-.saa-card .saa-card-off { color: var(--saa-accent); font-weight: 600; font-size: 12px; }
+.saa-card .saa-card-off { color: #111; background: var(--saa-lime); font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 999px; }
 .saa-card .saa-card-rating { color: #111; font-size: 12px; font-weight: 600; }
 .saa-card .saa-card-view { color: var(--saa-muted); font-size: 12px; text-decoration: underline; margin-left: 6px; }
 .saa-card .saa-card-add {
-  margin-top: 8px; background: #111; color: #fff; border: 1px solid #111; border-radius: 4px;
+  margin-top: 8px; background: #111; color: #fff; border: 1px solid #111; border-radius: 999px;
   padding: 7px 14px; font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; cursor: pointer; display: inline-block;
 }
 .saa-card .saa-card-add:hover { background: #333; }

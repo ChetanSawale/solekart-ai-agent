@@ -7,9 +7,10 @@
  * data-api = base URL of the server (defaults to the same origin).
  * It talks to POST /api/chat and renders product cards from productDetails.
  *
- * AJIO-inspired minimalist styling lives in widget.css; opening the chat
- * shows suggested questions, and every agent answer can carry inline
- * product cards (price + MRP + discount + rating).
+ * Distinctly SoleKart styling lives in widget.css (AJIO-inspired minimalist
+ * grid, black + lime identity); opening the chat shows suggested questions,
+ * and every agent answer can carry inline product cards (price + MRP +
+ * discount + rating).
  */
 (function () {
   var API = (document.currentScript && document.currentScript.getAttribute('data-api')) || window.location.origin;
@@ -37,7 +38,7 @@
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'AI support chat');
   panel.innerHTML =
     '<div id="saa-head"><div class="saa-avatar">AI</div>' +
-    '<div class="saa-head-text"><strong>SoleKart AI Agent</strong>' +
+    '<div class="saa-head-text"><strong>SoleKart AI</strong>' +
     '<span class="saa-status"><i></i>Online · 7 languages</span></div>' +
     '<button class="saa-voice" id="saa-voice-btn" title="Voice support via Twilio">Voice</button>' +
     '<button id="saa-close" aria-label="Close">✕</button></div>' +
@@ -180,7 +181,7 @@
   function openPanel() {
     panel.style.display = 'flex';
     if (!msgs.children.length) {
-      addMsg('bot', 'Hello! I\'m the SoleKart AI agent. Ask me about any shoe — running, sneakers, formal, sports — compare two shoes, check your size, or track your order. I reply in your language.');
+      addMsg('bot', 'Hello! I\'m SoleKart AI. Ask me about any shoe — running, sneakers, formal, sports — compare two shoes, check your size, or track your order. I reply in your language.');
       showSuggested();
     }
     setTimeout(function () { input.focus(); }, 50);

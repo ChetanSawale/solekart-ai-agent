@@ -221,3 +221,25 @@ or pushed by this task.
 
 Not click-verified (no browser available): hover Quick View, modal/drawer
 motion, mobile 2-column layout, size-warning shake — code-audited only.
+
+## Part 6 — Distinctly SoleKart pass (16 Dec 2026, no keys)
+
+Scope: `widget/demo-store.html`, `widget/widget.css`, `widget/widget.js`,
+`UI_REDESIGN.md` §7. Server/agent/auth/package untouched; nothing
+committed or pushed by this task (parent verifies + pushes).
+
+| Check | Result |
+|---|---|
+| `node --check widget/widget.js` + extracted inline script | PASS |
+| ID resolution (110 `getElementById`/`querySelector('#…')` refs) | PASS — none missing |
+| Distinctiveness tokens (lime `#C8F04A`, hero chips, Ask-AI card link, AI Help pill, logo mark, size hint); teal `#0f766e` absent | PASS |
+| `GET /api/health` (port 3119) | `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}` PASS |
+| `GET /api/products` | 60 PASS |
+| `POST /api/chat` "Recommend shoes for running under 5000" | PASS — intent `recommend`, correct picks |
+| `GET /`, `/widget.css`, `/widget.js` | 200 PASS (home 87,705 bytes) |
+| `.env` / key values | No `.env`; key-pattern scan clean PASS |
+| Server log | Clean (dev JWT warning only); test server stopped |
+
+Not click-verified (no browser available): hero query chips, per-card
+"Ask AI about this shoe" links, hover Quick View, modal/drawer motion,
+mobile layout — code-audited only.

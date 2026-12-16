@@ -7,13 +7,15 @@
 <meta name="description" content="SoleKart: 60 shoes with an AI support agent that explains, compares, sizes and tracks orders in your language — chat or voice call.">
 <link rel="stylesheet" href="/widget.css">
 <style>
-  /* AJIO-inspired minimalist system (16 Dec 2026): white canvas, black
-     primary text, grey secondary text, one accent (dark teal) reserved for
-     discount / savings emphasis. Borderless cards, thin dividers, generous
-     whitespace, small uppercase labels. Behaviour/IDs unchanged. */
+  /* Distinctly SoleKart (16 Dec 2026): AJIO-inspired minimalist product
+     display (white/black/grey, clean grid, whitespace) but NOT exactly
+     AJIO — SoleKart identity is black primary + lime #C8F04A used sparingly
+     as a background with black text (AI elements, discount tags), never
+     lime text on white. Rounded 12px product images, agent-first hero,
+     per-card "Ask AI" links. Behaviour/IDs unchanged. */
   :root{
     --ink:#111; --ink2:#333; --muted:#767676; --line:#e6e6e6; --canvas:#fff;
-    --card:#fff; --accent:#0f766e; --imgbg:#f5f5f5; --radius:4px;
+    --card:#fff; --accent:#111; --lime:#C8F04A; --imgbg:#f5f5f5; --radius:12px;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--canvas);color:var(--ink);line-height:1.5;font-size:15px}
@@ -22,10 +24,13 @@
   /* thin black announcement strip */
   .promo{background:#111;color:#fff;text-align:center;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;padding:7px 12px}
   .promo b{font-weight:600}
+  .promo .promo-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin:0 8px;vertical-align:1px}
   /* slim white header */
   header{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line)}
   .hdr{max-width:1320px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-  .logo{font-size:22px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;white-space:nowrap;color:#111}
+  .logo{font-size:24px;font-weight:800;letter-spacing:-.5px;text-decoration:none;white-space:nowrap;color:#111;display:inline-flex;align-items:center;gap:7px}
+  .logo-mark{width:11px;height:11px;border-radius:50%;background:var(--lime);border:2px solid #111;flex:none}
+  nav.mainnav .nav-cnt{color:var(--muted);font-size:11px;font-weight:400}
   nav.mainnav{display:flex;gap:18px}
   nav.mainnav button{background:none;border:0;padding:4px 0;font-size:13px;font-weight:500;letter-spacing:.4px;cursor:pointer;color:#111;border-bottom:1px solid transparent}
   nav.mainnav button:hover,nav.mainnav button.active{border-bottom-color:#111}
@@ -44,33 +49,38 @@
   .hdr-btn{background:#111;color:#fff;border:1px solid #111;border-radius:4px;padding:10px 20px;font-weight:600;cursor:pointer;font-size:13px;letter-spacing:.4px;white-space:nowrap}
   .hdr-btn:hover{background:#333}
   .hdr-btn.ghost{background:#fff;color:#111;border:1px solid #111}
-  .hdr-btn.ai{background:#fff;color:#111;border:1px solid #111}
-  .hdr-btn.ai:hover{background:#111;color:#fff}
+  .hdr-btn.ai{background:#111;color:#fff;border:1px solid #111;border-radius:999px;display:inline-flex;align-items:center;gap:8px;padding:10px 18px}
+  .hdr-btn.ai:hover{background:#333}
+  .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none}
   #login-btn{background:none;border:0;color:#111;padding:4px 0}
   #login-btn:hover{text-decoration:underline}
   #user-name{font-size:13px;color:var(--muted);white-space:nowrap}
   /* minimal hero: whitespace, one headline, one image */
   .hero{max-width:1320px;margin:0 auto;padding:64px 24px 40px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
   .hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
-  .hero h1{margin:12px 0;font-size:clamp(34px,4.5vw,56px);line-height:1.05;letter-spacing:-1px;font-weight:700}
+  .hero h1{margin:12px 0;font-size:clamp(40px,5vw,64px);line-height:1.02;letter-spacing:-1.5px;font-weight:800}
+  .hero h1 .lime-hl{background:linear-gradient(transparent 62%,var(--lime) 62%);padding:0 2px}
+  .hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .hero-chip{background:#fff;border:1px solid #111;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;color:#111}
+  .hero-chip:hover{background:var(--lime)}
   .hero p.lead{margin:0 0 26px;font-size:16px;color:var(--muted);max-width:460px}
   .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
   .hero-ctas .hdr-btn{padding:13px 28px;font-size:14px}
   .hero-stats{display:none}
-  .hero-media{position:relative;background:var(--imgbg);overflow:hidden}
+  .hero-media{position:relative;background:var(--imgbg);overflow:hidden;border-radius:16px;box-shadow:12px 12px 0 var(--lime)}
   .hero-media img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}
   .hero-media .hero-tag{display:none}
   /* agent strip: plain, divider-led */
   .agent-strip{max-width:1320px;margin:8px auto 0;padding:0 24px}
   .agent-strip-inner{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:24px 0;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-  .agent-strip-inner .agent-ico{display:none}
+  .agent-strip-inner .agent-ico{width:40px;height:40px;border-radius:50%;background:#111;color:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
   .agent-strip-inner h2{margin:0;font-size:17px;font-weight:600}
   .agent-strip-inner p{margin:3px 0 0;font-size:14px;color:var(--muted)}
   .agent-strip-inner .hdr-btn{margin-left:auto}
   /* category tiles: image + label below, no overlay */
   .tiles{max-width:1320px;margin:36px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
   .tile{background:#fff;border:0;text-align:left;padding:0;cursor:pointer}
-  .tile img{width:100%;height:150px;object-fit:cover;display:block;background:var(--imgbg)}
+  .tile img{width:100%;height:150px;object-fit:cover;display:block;background:var(--imgbg);border-radius:12px}
   .tile span{display:block;padding:10px 0 0;color:#111;font-weight:600;font-size:13px;letter-spacing:.6px;text-transform:uppercase}
   .tile small{display:block;font-weight:400;color:var(--muted);font-size:12px;text-transform:none;letter-spacing:0;margin-top:2px}
   .tile:hover span{text-decoration:underline}
@@ -110,26 +120,29 @@
   /* AJIO PLP grid + borderless cards */
   #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px}
   .card{background:#fff;border:0;cursor:pointer;display:flex;flex-direction:column;position:relative}
-  .card .img-wrap{position:relative;background:var(--imgbg);overflow:hidden}
+  .card .img-wrap{position:relative;background:var(--imgbg);overflow:hidden;border-radius:12px}
   .card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-  .card .badge{position:absolute;left:0;top:12px;background:#111;color:#fff;font-size:11px;font-weight:600;letter-spacing:.5px;padding:3px 8px}
-  .card .badge.off{background:var(--accent)}
+  .card .badge{position:absolute;left:10px;top:10px;background:#111;color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 9px;border-radius:999px}
+  .card .badge.off{background:var(--lime);color:#111}
   .wishlist{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:#fff;border:0;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#111}
   .wishlist.active{color:#111}
   .quick-add{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);color:#111;border:0;border-top:1px solid var(--line);padding:11px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity .18s ease}
   .card:hover .quick-add,.card:focus-within .quick-add{opacity:1}
   .card .body{padding:12px 2px 0;flex:1;display:flex;flex-direction:column;gap:2px}
+  .card .size-hint{font-size:12px;color:var(--muted);margin-top:2px}
+  .card .ask-ai-link{align-self:flex-start;background:none;border:0;padding:6px 0 0;font-size:13px;font-weight:600;color:#111;cursor:pointer;text-align:left}
+  .card .ask-ai-link:hover{text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px}
   .card .brand{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
   .card .name{font-size:14px;color:#111;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
   .card .price-row{margin-top:4px;font-size:15px}
   .card .price{font-weight:700}
   .card .mrp{color:var(--muted);text-decoration:line-through;font-weight:400;font-size:13px;margin-left:5px}
-  .card .off{color:var(--accent);font-weight:600;font-size:13px;margin-left:5px}
+  .card .off{color:#111;background:var(--lime);font-weight:700;font-size:12px;margin-left:5px;padding:1px 7px;border-radius:999px;vertical-align:1px}
   .card .rating-row{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-top:3px}
   .rating-badge{color:#111;font-weight:600;font-size:12px}
   .card .ship{display:none}
-  .card .add-btn{margin-top:12px;background:#fff;color:#111;border:1px solid #111;border-radius:4px;padding:10px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
-  .card .add-btn:hover{background:#111;color:#fff}
+  .card .add-btn{margin-top:10px;background:#111;color:#fff;border:1px solid #111;border-radius:999px;padding:11px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+  .card .add-btn:hover{background:#333}
   .empty{grid-column:1/-1;border:1px solid var(--line);padding:40px;text-align:center;color:var(--muted)}
   .muted{color:var(--muted);font-size:14px}
   .skeleton{aspect-ratio:3/4;background:#f2f2f2;animation:shimmer 1.2s infinite}
@@ -144,12 +157,12 @@
   .btn:hover{background:#333}
   .btn.secondary{background:#fff;color:#111;border:1px solid #111}
   .btn.secondary:hover{background:#f5f5f5}
-  .btn.lime{background:#111;color:#fff;border-color:#111}
+  .btn.lime{background:var(--lime);color:#111;border-color:#111}
   .notice{background:#fafafa;border:1px solid var(--line);border-radius:4px;padding:11px 13px;font-size:14px;margin:10px 0}
   .error{background:#fff;border:1px solid #b91c1c;border-radius:4px;padding:11px 13px;font-size:14px;margin:10px 0;color:#991b1b}
-  .success{background:#fff;border:1px solid var(--accent);border-radius:4px;padding:11px 13px;font-size:14px;margin:10px 0;color:#111}
+  .success{background:#fbffe8;border:1px solid #111;border-radius:4px;padding:11px 13px;font-size:14px;margin:10px 0;color:#111}
   .cart-item{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
-  .cart-item img{width:56px;height:70px;object-fit:cover;background:var(--imgbg)}
+  .cart-item img{width:56px;height:70px;object-fit:cover;background:var(--imgbg);border-radius:8px}
   .cart-item .ci-body{flex:1;min-width:0}
   .qty-btn{border:1px solid #ccc;background:#fff;border-radius:4px;width:28px;height:28px;cursor:pointer;color:#111}
   .timeline{display:flex;gap:0;margin-top:16px;flex-wrap:wrap}
@@ -228,7 +241,7 @@
   .co-summary .row{justify-content:space-between}
   .co-summary .row span:first-child{color:var(--muted)}
   .wl-item{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
-  .wl-item img{width:52px;height:66px;object-fit:cover;background:var(--imgbg)}
+  .wl-item img{width:52px;height:66px;object-fit:cover;background:var(--imgbg);border-radius:8px}
   .wl-item .ci-body{flex:1;min-width:0}
   #filters-btn{display:none}
   .filters-close{display:none}
@@ -263,19 +276,19 @@
 </head>
 <body>
 
-<div class="promo">Free delivery over ₹499 &nbsp;·&nbsp; 7-day returns &nbsp;·&nbsp; COD available</div>
+<div class="promo">Free delivery over ₹499<span class="promo-dot"></span>Ask SoleKart AI in Hindi · Marathi · English<span class="promo-dot"></span>7-day returns</div>
 
 <header>
   <div class="hdr">
-    <a class="logo" href="/">SoleKart</a>
+    <a class="logo" href="/" aria-label="SoleKart home"><span class="logo-mark" aria-hidden="true"></span>SoleKart</a>
     <nav class="mainnav" aria-label="Categories" id="top-nav"></nav>
     <div class="search-wrap">
-      <input type="search" id="search" placeholder="Search shoes" aria-label="Search shoes">
+      <input type="search" id="search" placeholder="Search shoes or ask AI…" aria-label="Search shoes or ask AI">
       <span class="search-ico">⌕</span>
       <div class="search-suggest" id="search-suggest"></div>
     </div>
     <div class="hdr-actions">
-      <button class="hdr-btn ai" id="ask-ai-btn" title="Ask the AI agent"><span class="ai-label">Ask AI Assistant</span></button>
+      <button class="hdr-btn ai" id="ask-ai-btn" title="Ask SoleKart AI"><span class="ai-dot" aria-hidden="true"></span><span class="ai-label">AI Help</span></button>
       <button class="icon-btn" id="wishlist-btn" title="Wishlist">♡<span class="badge" id="wishlist-count" style="display:none">0</span></button>
       <span id="user-name"></span>
       <button class="icon-btn" id="cart-btn" title="Bag" aria-label="Bag">Bag<span class="badge" id="cart-count">0</span></button>
@@ -287,12 +300,18 @@
 
 <div class="hero">
   <div>
-    <div class="hero-eyebrow">SoleKart</div>
-    <h1>Shoes for every day.</h1>
-    <p class="lead">Running, sneakers, formal, sports, sandals and boots — with an AI assistant that helps you find the right pair, in your language.</p>
+    <div class="hero-eyebrow">SoleKart AI · Hindi · Marathi · English + 4 more</div>
+    <h1>Not sure which shoe? <span class="lime-hl">Ask SoleKart AI.</span></h1>
+    <p class="lead">Tell the agent what you need — in Hindi, Marathi or English. It explains, compares, sizes and tracks across all 60 shoes, on chat or on a voice call.</p>
     <div class="hero-ctas">
-      <button class="hdr-btn ghost" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop now</button>
       <button class="hdr-btn" id="hero-ask-ai">Ask AI Assistant</button>
+      <button class="hdr-btn ghost" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop now</button>
+    </div>
+    <div class="hero-chips" aria-label="Example questions for SoleKart AI">
+      <button type="button" class="hero-chip" data-q="Recommend shoes for running under ₹5000">Running shoes under ₹5,000</button>
+      <button type="button" class="hero-chip" data-q="What size should I take? I have wide feet">Size help for wide feet</button>
+      <button type="button" class="hero-chip" data-q="Track my order ORD1002">Track my order</button>
+      <button type="button" class="hero-chip" data-q="मुझे running के लिए जूते बताओ">मुझे running के लिए जूते बताओ</button>
     </div>
     <div class="hero-stats">
       <div><b>60</b><span>shoes in store</span></div>
@@ -309,12 +328,12 @@
 
 <div class="agent-strip">
   <div class="agent-strip-inner">
-    
+    <div class="agent-ico" aria-hidden="true">AI</div>
     <div>
-      <h2>Not sure which shoe?</h2>
-      <p>Ask the AI assistant to compare shoes, check your size, track an order or sort a return.</p>
+      <h2>SoleKart AI knows every shoe here</h2>
+      <p>Compare two shoes, check your size, track an order or sort a return — answers come from this catalog, never guessed.</p>
     </div>
-    <button class="hdr-btn" id="strip-ask-ai">Ask AI Assistant</button>
+    <button class="hdr-btn" id="strip-ask-ai">Ask SoleKart AI</button>
   </div>
 </div>
 
@@ -416,14 +435,15 @@
   <div class="foot">
     <div>
       <h4>SoleKart</h4>
-      <p>An AI-first shoe store. The agent explains, compares, sizes and tracks — in 7 languages, on chat and on voice calls. Built by Chetan Sawale.</p>
+      <p>Not sure which shoe? Ask SoleKart AI. The agent explains, compares, sizes and tracks all 60 shoes — on chat and on voice calls. Built by Chetan Sawale.</p>
+      <p><strong style="color:#111">Languages:</strong> English · हिन्दी · मराठी · தமிழ் · বাংলা · తెలుగు · Español</p>
       <p>Demo store — no real payment is taken.</p>
     </div>
     <div><h4>Shop</h4><a href="#" data-cat-link="Running">Running</a><a href="#" data-cat-link="Sneakers">Sneakers</a><a href="#" data-cat-link="Formal">Formal</a><a href="#" data-cat-link="Sports">Sports</a><a href="#" data-cat-link="Sandals">Sandals</a><a href="#" data-cat-link="Boots">Boots</a></div>
     <div><h4>Help</h4><a href="#" id="foot-track">Track order</a><a href="#" id="foot-returns">Returns &amp; refunds</a><a href="#" id="foot-size">Size guide</a><a href="#" id="foot-agent">Talk to the AI agent</a></div>
     <div><h4>Why SoleKart</h4><a href="#" id="foot-why">AI that knows all 60 shoes</a><a href="#" id="foot-voice">Voice support (Twilio)</a><a href="#" id="foot-lang">7 languages</a></div>
   </div>
-  <div class="foot-bottom">© 2026 SoleKart demo · Free delivery over ₹499 · 7-day returns · COD · UPI · Card · EMI</div>
+  <div class="foot-bottom">© 2026 SoleKart · Ask SoleKart AI in 7 languages · Free delivery over ₹499 · 7-day returns · COD · UPI · Card</div>
 </footer>
 
 <!-- Mobile filters drawer overlay -->
@@ -598,6 +618,7 @@ function showVoiceInfo() {
 document.getElementById('ask-ai-btn').onclick = function () { askAgent('Hello! What can you help me with?'); };
 document.getElementById('hero-ask-ai').onclick = function () { askAgent('Recommend shoes for running under ₹5000'); };
 document.getElementById('strip-ask-ai').onclick = function () { askAgent('Help me find the right shoes for me'); };
+document.querySelectorAll('.hero-chip').forEach(function (chip) { chip.onclick = function () { askAgent(chip.dataset.q); }; });
 document.getElementById('voice-ask-btn').onclick = showVoiceInfo;
 document.getElementById('track-ai-btn').onclick = function () {
   var id = document.getElementById('order-id').value.trim().toUpperCase();
@@ -631,7 +652,9 @@ function buildFilters() {
   nav.innerHTML = '';
   CATS.slice(1).forEach(function (c) {
     var b = document.createElement('button');
-    b.textContent = c; if (c === activeCat) b.classList.add('active');
+    var nCat = allProducts.filter(function (p) { return p.category === c; }).length;
+    b.innerHTML = c + (nCat ? ' <span class="nav-cnt">' + nCat + '</span>' : '');
+    if (c === activeCat) b.classList.add('active');
     b.onclick = function () { setCategory(c); };
     nav.appendChild(b);
   });
@@ -784,6 +807,8 @@ function loadProducts() {
           '<span class="price-row"><span class="price">' + inr(p.price) + '</span><span class="mrp">' + inr(p.mrp) + '</span>' +
           (off ? '<span class="off">' + off + '% off</span>' : '') + '</span>' +
           '<span class="rating-row"><span class="rating-badge">★ ' + p.rating + '</span> (' + p.reviews.toLocaleString('en-IN') + ')</span>' +
+          '<span class="size-hint">Sizes ' + ((p.sizes && p.sizes.length) ? p.sizes[0].replace('UK ', 'UK ') + '–' + p.sizes[p.sizes.length - 1].replace('UK ', '') : 'UK 6–11') + ' · ' + p.category + '</span>' +
+          '<button class="ask-ai-link" type="button">Ask AI about this shoe →</button>' +
           '<button class="add-btn">Add to Bag</button></div>';
         d.querySelector('.wishlist').onclick = function (e) { e.stopPropagation(); toggleWishlist(p.id); };
         // FIX: card buttons used to add the shoe with NO size at all. Like
@@ -791,6 +816,7 @@ function loadProducts() {
         // a UK size (required) before anything goes in the bag.
         d.querySelector('.quick-add').onclick = function (e) { e.stopPropagation(); openProduct(p.id); };
         d.querySelector('.add-btn').onclick = function (e) { e.stopPropagation(); openProduct(p.id); };
+        d.querySelector('.ask-ai-link').onclick = function (e) { e.stopPropagation(); askAgent('Tell me about the ' + p.name + ' — is it right for me?'); };
         d.onclick = function () { openProduct(p.id); };
         grid.appendChild(d);
       });
@@ -819,7 +845,7 @@ function openProduct(id) {
       '<button class="icon-btn" id="pm-x" aria-label="Close product details" style="width:32px;height:32px;font-size:14px">✕</button></div>' +
       '<h2>' + p.name + '</h2>' +
       '<p style="margin:0"><span class="rating-badge">★ ' + p.rating + '</span> <span class="muted">(' + p.reviews.toLocaleString('en-IN') + ' reviews)</span></p>' +
-      '<p style="font-size:20px;margin:10px 0 0"><strong>' + inr(p.price) + '</strong> <span class="muted" style="text-decoration:line-through">' + inr(p.mrp) + '</span>' + (off ? ' <span style="color:#0f766e;font-weight:600">' + off + '% off</span>' : '') + '</p>' +
+      '<p style="font-size:20px;margin:10px 0 0"><strong>' + inr(p.price) + '</strong> <span class="muted" style="text-decoration:line-through">' + inr(p.mrp) + '</span>' + (off ? ' <span style="color:#111;background:#C8F04A;font-weight:700;padding:1px 7px;border-radius:999px">' + off + '% off</span>' : '') + '</p>' +
       '<p style="margin:6px 0 0">' + p.description + '</p>' +
       '<div class="fit-note"><strong>Fit note:</strong> ' + (p.specs && p.specs.fit ? p.specs.fit : 'True to size — order your usual UK size.') + '</div>' +
       '<div class="size-label"><span>Select size (UK) *</span><button type="button" id="pm-size-guide">Size guide</button></div>' +
@@ -947,7 +973,7 @@ function renderCart() {
     dbox.innerHTML = '';
     var mrpTotal = 0;
     cart.forEach(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); if (p) mrpTotal += p.mrp * c.qty; });
-    dtotal.innerHTML = 'Subtotal: ' + inr(total) + (mrpTotal > total ? ' <span style="color:#0f766e;font-weight:700">· You save ' + inr(mrpTotal - total) + ' on MRP</span>' : '');
+    dtotal.innerHTML = 'Subtotal: ' + inr(total) + (mrpTotal > total ? ' <span style="color:#111;background:#C8F04A;font-weight:700;padding:1px 7px;border-radius:999px">· You save ' + inr(mrpTotal - total) + ' on MRP</span>' : '');
     cart.forEach(function (c) { dbox.appendChild(cartRow(c)); });
   }
   var pct = Math.min(100, Math.round(total / 499 * 100));
@@ -1031,7 +1057,7 @@ function openCheckout() {
     '<div style="font-weight:700;margin-bottom:6px">Order summary (' + cart.reduce(function (a, c) { return a + c.qty; }, 0) + ' items)</div>' + lines +
     '<div class="row" style="margin-top:8px"><span>Subtotal</span><strong>' + inr(t.subtotal) + '</strong></div>' +
     '<div class="row"><span>Delivery</span><strong>' + (t.deliveryFee ? inr(t.deliveryFee) : 'FREE') + '</strong></div>' +
-    (t.mrpTotal > t.subtotal ? '<div class="row"><span>You save on MRP</span><strong style="color:#0f766e">' + inr(t.mrpTotal - t.subtotal) + '</strong></div>' : '') +
+    (t.mrpTotal > t.subtotal ? '<div class="row"><span>You save on MRP</span><strong style="color:#111;background:#C8F04A;padding:1px 7px;border-radius:999px">' + inr(t.mrpTotal - t.subtotal) + '</strong></div>' : '') +
     '<div class="row" style="border-top:1px solid #e5e7eb;padding-top:6px;margin-top:6px"><span><strong>Total to pay</strong></span><strong>' + inr(t.total) + '</strong></div>';
   document.getElementById('co-name').value = currentUser.name || '';
   document.getElementById('co-notice').innerHTML = '';
