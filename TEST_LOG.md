@@ -168,3 +168,56 @@ Server: `DEMO_MODE=true JWT_SECRET=test-only-secret PORT=3103 node server/server
 | Test data (test orders + test user) removed; orders.json/users.json restored byte-identical from git | Done |
 
 Not click-tested in a browser (no headless browser available): the click-through the user asked for — shoe → Add without size (must block) → pick size → add → bag → qty/remove → Checkout → address/payment → Place order → Track new order ID — still needs a human click-through at `http://localhost:3000`.
+
+---
+
+## Part 4 — Gemini + Twilio wiring scaffold (11 Dec 2026, NO keys)
+
+Scaffold only: `server/lib/gemini.js` (new), `answerQueryLive()` in `server/lib/agent.js`,
+async `/api/chat` + guarded dotenv + `trust proxy` in `server/server.js`,
+async live brain + language-aware Say/Gather + env-gated signature validation in
+`server/routes/twilio-voice.js`, `.env.example` (`GEMINI_MODEL`, `HUMAN_SUPPORT_NUMBER`),
+`npm install @google/genai@3.9.0 dotenv@18.0.10`. No `.env` created, no key values
+anywhere, nothing committed or pushed. Full plan: `LIVE_WIRING_PLAN.md`.
+
+| Check | Result |
+|---|---|
+| `node --check` gemini.js, agent.js, server.js, twilio-voice.js | PASS |
+| Server starts with no keys, no `.env` | PASS — log: "Agent brain: rule-based (no GEMINI_API_KEY …)" |
+| `GET /api/health` | `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}` PASS |
+| Chat EN recommend under 5000 | PASS — intent recommend, source rule-based, correct products |
+| Chat Hindi "मुझे running के लिए जूते चाहिए" | PASS — lang hi, source rule-based |
+| Chat unknown "purple unicorn shoes" | PASS — escalate true, source rule-based (no guessing) |
+| Chat order ORD1002 | PASS — orderId ORD1002, source rule-based |
+| `POST /voice` (curl, no signature) | 200 TwiML `<Gather input="speech" language="en-IN">` PASS |
+| `POST /voice/respond` SpeechResult="track my order ORD1002" | 200 TwiML, spoken "Order ORD1002 — Out for delivery …" PASS |
+| `POST /voice/respond` Hindi speech | 200 TwiML, `<Say … language="hi-IN">` PASS — language-aware voice works |
+| `rewriteReply()` with no key | Returns `null` without touching the network PASS |
+| Dummy-key fallback (`GEMINI_API_KEY=dummy-fallback-test`, NOT a real key) | Gemini call failed → logged warning → `source: rule-based`, correct reply, 15 s abort PASS |
+| Abort fix | First dummy-key run left the HTTP request dangling (one-shot script alive ~10 min); fixed with `AbortController` + `config.abortSignal` — re-run exited cleanly in ~15.5 s PASS |
+
+Not verified (needs keys — see LIVE_WIRING_PLAN.md §3): a real Gemini rewrite
+(`source: gemini`, Hindi/Marathi free-form, compare, size help), a real Twilio
+phone call, non-Hindi `<Say>` voices, signature validation with a real
+`TWILIO_AUTH_TOKEN` + `twilio` package, SendGrid OTP email, Render deploy.
+
+## Part 5 — AJIO minimalist UI redesign (16 Dec 2026, no keys)
+
+Scope: `widget/demo-store.html`, `widget/widget.css`, `widget/widget.js`,
+`UI_REDESIGN.md` §6. Gemini/Twilio scaffold untouched; nothing committed
+or pushed by this task.
+
+| Check | Result |
+|---|---|
+| `node --check widget/widget.js` + extracted inline script | PASS |
+| ID resolution (100 `getElementById` + `querySelector('#…')` refs) | PASS — none missing |
+| AJIO tokens present (4-col grid, 3:4 image, Quick View, Add to Bag, teal accent); lime/orange absent | PASS |
+| `GET /api/health` (port 3107) | `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}` PASS |
+| `GET /api/products` | 60 PASS |
+| `POST /api/chat` "Recommend shoes for running under 5000" | PASS — intent `recommend`, correct picks |
+| `GET /`, `/widget.css`, `/widget.js` | 200 PASS (home 83,837 bytes) |
+| `.env` / key values | No `.env`; key-pattern scan clean PASS |
+| Server log | Clean (dev JWT warning only); test server stopped |
+
+Not click-verified (no browser available): hover Quick View, modal/drawer
+motion, mobile 2-column layout, size-warning shake — code-audited only.

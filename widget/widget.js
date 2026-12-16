@@ -7,9 +7,9 @@
  * data-api = base URL of the server (defaults to the same origin).
  * It talks to POST /api/chat and renders product cards from productDetails.
  *
- * The agent is the hero of this widget: the floating button is prominent,
- * opening the chat shows suggested questions, and every agent answer can
- * carry inline product cards (price + MRP + discount + rating, Myntra-style).
+ * AJIO-inspired minimalist styling lives in widget.css; opening the chat
+ * shows suggested questions, and every agent answer can carry inline
+ * product cards (price + MRP + discount + rating).
  */
 (function () {
   var API = (document.currentScript && document.currentScript.getAttribute('data-api')) || window.location.origin;
@@ -31,15 +31,15 @@
   // --- build the DOM ---
   var btn = document.createElement('button');
   btn.id = 'saa-btn'; btn.setAttribute('aria-label', 'Chat with the AI support agent');
-  btn.innerHTML = '<span class="saa-dot" aria-hidden="true"></span><span class="saa-spark" aria-hidden="true">✦</span><span>AI Help<span class="saa-btn-sub">Ask in 7 languages</span></span>';
+  btn.innerHTML = '<span class="saa-dot" aria-hidden="true"></span><span>AI Help</span>';
   var panel = document.createElement('div');
   panel.id = 'saa-panel'; panel.style.display = 'none';
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'AI support chat');
   panel.innerHTML =
-    '<div id="saa-head"><div class="saa-avatar">✦</div>' +
+    '<div id="saa-head"><div class="saa-avatar">AI</div>' +
     '<div class="saa-head-text"><strong>SoleKart AI Agent</strong>' +
-    '<span class="saa-status"><i></i>Online · replies in your language · 7 languages</span></div>' +
-    '<button class="saa-voice" id="saa-voice-btn" title="Voice support via Twilio">📞 Voice</button>' +
+    '<span class="saa-status"><i></i>Online · 7 languages</span></div>' +
+    '<button class="saa-voice" id="saa-voice-btn" title="Voice support via Twilio">Voice</button>' +
     '<button id="saa-close" aria-label="Close">✕</button></div>' +
     '<div id="saa-lang"></div>' +
     '<div id="saa-msgs"></div>' +
@@ -104,7 +104,7 @@
         (p.mrp > p.price ? '<span class="saa-card-mrp"></span> ' : '') +
         (off ? '<span class="saa-card-off"></span>' : '') + '<br>' +
         '<span class="saa-card-rating">★ ' + p.rating + '</span> ' +
-        '<span class="saa-card-view">View →</span><br>' +
+        '<span class="saa-card-view">View</span><br>' +
         '<button type="button" class="saa-card-add">Add to Bag</button></div>';
       c.querySelector('.saa-card-name').textContent = p.name;
       c.querySelector('.saa-card-meta').textContent = p.brand + ' · ' + p.category + ' · Sizes ' + (p.sizes || []).join(', ');
@@ -135,7 +135,7 @@
 
   function showSuggested() {
     var label = document.createElement('div');
-    label.className = 'saa-suggest-label'; label.textContent = 'Try asking — tap one:';
+    label.className = 'saa-suggest-label'; label.textContent = 'Try asking';
     msgs.appendChild(label);
     SUGGESTED.forEach(function (q) {
       var b = document.createElement('button');
@@ -192,7 +192,7 @@
   // by the widget itself (the agent brain is unchanged, as required).
   function showVoiceInfo() {
     if (panel.style.display === 'none') openPanel();
-    addMsg('bot', '📞 Voice support runs on Twilio — the same agent brain as this chat, spoken aloud in your language.\n\nCall the store number and just talk: ask about any shoe, your size, or an order, and the agent answers on the call. If it cannot help, it connects you to a human.\n\nTo go live, the store sets TWILIO_PHONE_NUMBER in .env and points it at the /voice webhook. Until then, chat here — it answers the same questions.');
+    addMsg('bot', 'Voice support runs on Twilio — the same agent brain as this chat, spoken aloud in your language.\n\nCall the store number and just talk: ask about any shoe, your size, or an order, and the agent answers on the call. If it cannot help, it connects you to a human.\n\nTo go live, the store sets TWILIO_PHONE_NUMBER in .env and points it at the /voice webhook. Until then, chat here — it answers the same questions.');
   }
 
   panel.querySelector('#saa-send').onclick = function () {

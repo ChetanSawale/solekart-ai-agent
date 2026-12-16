@@ -14,11 +14,19 @@
 //   POST /api/checkout (login required) -> mock order confirmation
 //   POST /voice, /voice/respond -> Twilio voice webhooks (see routes/twilio-voice.js)
 
+// Load .env if the dotenv package is installed. Guarded on purpose: the
+// server must still start when dotenv is missing (env vars then come from
+// the shell). After `npm install dotenv`, values from .env are picked up.
+// NOTE: this must stay above the auth/agent requires — they read
+// process.env (JWT_SECRET, GEMINI_API_KEY) at load time.
+try { require('dotenv').config(); } catch { /* dotenv not installed yet */ }
+
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const fs = require('fs');
 const path = require('path');
-const { answerQuery, loadJson } = require('./lib/agent');
+const { answerQuery, answerQueryLive, loadJson } = require('./lib/agent');
+const { isGeminiConfigured, geminiModel } = require('./lib/gemini');
 const twilioVoice = require('./routes/twilio-voice');
 const authRouter = require('./routes/auth');
 const { requireAuth } = require('./routes/auth');
@@ -26,6 +34,10 @@ const authGoogleRouter = require('./routes/auth-google');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// Trust the proxy headers (X-Forwarded-Proto/Host) from ngrok / Render so
+// req.protocol + req.get('host') are the PUBLIC URL. Needed for Twilio
+// signature validation (twilio-voice.js) and the Google callback URL.
+app.set('trust proxy', true);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); // Twilio posts form-encoded data
@@ -36,7 +48,13 @@ const products = loadJson('products.json');
 const orders = loadJson('orders.json');
 const policies = loadJson('policies.json');
 
-app.get('/api/health', (req, res) => res.json({ ok: true, products: products.length, orders: orders.length }));
+app.get('/api/health', (req, res) => res.json({
+  ok: true, products: products.length, orders: orders.length,
+  // Which brain answers chat right now — 'gemini' only when GEMINI_API_KEY
+  // is set in the environment; otherwise the rule-based engine.
+  llm: isGeminiConfigured() ? 'gemini' : 'rule-based',
+  geminiConfigured: isGeminiConfigured(),
+}));
 
 // List shoes, with filters the store page uses.
 app.get('/api/products', (req, res) => {
@@ -69,11 +87,14 @@ app.get('/api/orders/:id', (req, res) => {
 
 app.get('/api/policies', (req, res) => res.json(policies));
 
-// Chat — the agent answers only from the JSON data above.
-app.post('/api/chat', (req, res) => {
+// Chat — the agent answers only from the JSON data above. Async because
+// answerQueryLive() may rewrite the reply with Gemini when GEMINI_API_KEY
+// is set; with no key it returns the rule-based answer immediately and the
+// response shape is unchanged apart from the added `source` field.
+app.post('/api/chat', async (req, res) => {
   const message = (req.body && req.body.message) || '';
   if (!message.trim()) return res.status(400).json({ error: 'Send { "message": "..." }' });
-  const answer = answerQuery(message, { products, orders, policies });
+  const answer = await answerQueryLive(message, { products, orders, policies });
   // Attach full product details (with image_url) so the widget can show cards.
   if (answer.products) {
     answer.productDetails = answer.products
@@ -134,4 +155,7 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, '..', 'widget', 'de
 app.listen(PORT, () => {
   console.log(`Shoe Store Support AI Agent running at http://localhost:${PORT}`);
   console.log(`Catalog: ${products.length} shoes | Orders: ${orders.length} | Try: POST /api/chat {"message":"recommend shoes for running"}`);
+  console.log(isGeminiConfigured()
+    ? `Agent brain: Gemini (${geminiModel()}) — replies are rule-grounded rewrites.`
+    : 'Agent brain: rule-based (no GEMINI_API_KEY — set it in .env to enable Gemini rewrites).');
 });

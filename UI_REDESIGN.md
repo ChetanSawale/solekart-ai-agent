@@ -125,3 +125,76 @@ Scope: `widget/demo-store.html`, `widget/widget.js`, `widget/widget.css`, `serve
 - No headless browser was available, so the *clicking* itself (modal open, size-pick gating, drawer slide, mobile filters drawer, chat-card Add) was verified by code audit + the ID/syntax checks + API tests — not by a browser click-through. Before showing it to a company, open `http://localhost:3000` and click through: pick a shoe → try Add without a size (must be blocked) → pick a size → add → open bag → qty/remove → Checkout → fill address/payment → Place order → Track the new order ID. That path is the "real work" the user asked for.
 - Product photos are still the same 26 distinct Unsplash images reused across 60 products.
 - The live demo artifact (`support-ai-agent-mvp-demo`) was NOT edited by this task — it still shows the pre-fix UI. The parent agent needs to apply these same fixes there for the public demo to match.
+
+## 6. AJIO-inspired minimalist redesign — 16 Dec 2026
+
+User request: "use ajio as inspiration and how they display every product and
+make the changes in the ui and push the changes on the github / i want a
+minimilist ui design" [sic]. Scope: `widget/demo-store.html`,
+`widget/widget.css`, `widget/widget.js` ONLY (plus this section and a
+TEST_LOG part). The uncommitted Gemini/Twilio scaffold in the working tree
+was not touched. Nothing committed or pushed by this task — the parent
+pushes via the stored GitHub credential after verifying.
+
+### AJIO patterns applied
+- **System:** white canvas, black primary text, grey secondary text, ONE
+  accent (dark teal `#0f766e`) reserved for discount % / savings. Lime,
+  orange discount and green rating-badge colours removed; no gradients,
+  glow or emoji clutter in headings/buttons.
+- **Header:** thin black uppercase announcement strip; slim white header,
+  black uppercase SoleKart wordmark, plain black category text links with
+  underline active state, light-grey pill search, minimal Login / Wishlist /
+  Bag actions, thin bottom divider.
+- **Hero:** generous whitespace, small uppercase eyebrow, one headline
+  ("Shoes for every day."), one subline, black "Ask AI Assistant" button +
+  outlined "Shop now", single clean product image (stats row and floating
+  bestseller tag removed). Agent strip is now divider-led on white, not a
+  dark block. Category tiles: image with label below (no gradient overlay).
+  Trust row: plain text between thin dividers.
+- **Product listing (AJIO PLP):** 4 columns desktop / 3 tablet (≤1100px) /
+  2 mobile (≤640px); large portrait image (3:4) on light-grey ground;
+  wishlist heart top-right; small teal discount tag top-left only when
+  discounted (Bestseller/New badges removed); "Quick View" bar appears on
+  hover without covering the card (hidden on mobile, tap opens product).
+- **Card text (AJIO order):** brand small uppercase grey → product name
+  black, max 2 lines → bold price + struck MRP grey + discount % in teal →
+  ★ rating + review count in grey. Borderless cards on white, whitespace
+  separates them; outlined uppercase "Add to Bag" button (still routes
+  through the size picker).
+- **Filters/sort:** white borderless left sidebar, small uppercase section
+  headers with thin dividers, plain radio/checkbox rows with grey counts;
+  result count left, sort dropdown right; active chips are small outlined
+  pills. Mobile filter drawer behaviour unchanged.
+- **Bag drawer, product/checkout/wishlist modals, login/OTP sheet, chat
+  widget:** same minimalist system — white, black text, thin dividers,
+  black primary buttons, outlined secondary buttons, 4px corners. Chat
+  panel header is white with divider; floating button is a plain black
+  "AI Help" pill; agent cards use the same price/discount/rating order.
+  Chat still closes before any modal/drawer opens.
+- **Footer:** very light grey, black/grey text links, uppercase column
+  headings, thin top divider (dark block removed).
+
+### Behaviour preserved exactly
+60 shoes; filters/search (case-insensitive, 250ms debounce, sequence
+guard)/sort/chips; size-required with warning + shake and no pre-selected
+size; card Quick View / Add to Bag route through the size picker; real
+checkout (10-digit phone, 6-digit PIN, UPI/Card/COD, trackable order);
+bag drawer qty/remove/savings; wishlist modal View/Add/Remove; signup OTP
+flow with 30s countdown; guest Add to Bag, login only at checkout; Esc
+closes topmost; agent cards Add to Bag + View; language picker selected
+state; Send disabled while reply in flight; mobile filter drawer.
+Agent/auth/server logic untouched.
+
+### Verification (16 Dec 2026, local server port 3107)
+- `node --check widget/widget.js` + extracted inline storefront script: PASS.
+- All 100 `getElementById` refs and all `querySelector('#…')` refs resolve;
+  required IDs (grid, search, sort, chips, filters, drawers, modals,
+  checkout, OTP, tracking, auth, agent entry points) present.
+- `GET /api/health` → `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}`.
+- `GET /api/products` → 60. `POST /api/chat` recommend-under-5000 → intent
+  `recommend`, correct picks. `GET /` → 200 (83,837 bytes); `/widget.css`
+  and `/widget.js` → 200. Server log clean (dev JWT warning only, as before).
+- No `.env` created; key-pattern scan of widget files + this doc: clean.
+- Honest limit: no browser click-through was available, so hover Quick
+  View, drawer/modal motion and the mobile layout were verified by code
+  audit + ID/syntax/API checks, not by clicking in a browser.

@@ -7,13 +7,17 @@
 //      policies.json. If nothing matches, it says so and offers a human.
 //      It never invents a price, a date, or a product that is not in the data.
 //
-// TODO (LLM upgrade): when GEMINI_API_KEY / OPENAI_API_KEY is set, pass the
-//   matched products + policies as context to the LLM and let it rewrite the
-//   reply in natural language. Keep this rule-based engine as the fallback
-//   and as the guardrail — the LLM must only use the context you give it.
+// LLM upgrade (wired, key-gated): answerQueryLive() below runs this rule
+//   engine first for grounding, then — only when GEMINI_API_KEY is set —
+//   lets Gemini (server/lib/gemini.js) rewrite the reply in natural
+//   language, using ONLY the matched products + policies as context.
+//   This rule-based engine stays the fallback and the guardrail: any
+//   Gemini failure, or an escalated / unknown query, returns the reply
+//   below unchanged. See LIVE_WIRING_PLAN.md.
 
 const fs = require('fs');
 const path = require('path');
+const { isGeminiConfigured, rewriteReply } = require('./gemini');
 
 function loadJson(name) {
   return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', name), 'utf8'));
@@ -310,4 +314,34 @@ function answerQuery(message, data) {
   return { intent: 'product', language: lang, reply, products: found.map((x) => x.p.id), escalate: false };
 }
 
-module.exports = { answerQuery, detectLanguage, detectIntent, findProducts, T, loadJson };
+// ---------------------------------------------------------------- live (Gemini) entry
+// answerQueryLive() — same grounding as answerQuery(), plus an optional
+// Gemini rewrite. Gemini is used ONLY when:
+//   - GEMINI_API_KEY is set, AND
+//   - the rule engine did NOT escalate (it found a real answer), AND
+//   - the intent is not a fixed flow (greeting / human handoff).
+// Unknown queries still escalate — Gemini is never asked to guess, because
+// with no matched product there is nothing grounded to rewrite.
+// The returned object is answerQuery()'s result plus `source`:
+// 'gemini' when the reply was rewritten, 'rule-based' otherwise.
+async function answerQueryLive(message, data) {
+  const base = answerQuery(message, data);
+  if (base.escalate || base.intent === 'greeting' || base.intent === 'human' || !isGeminiConfigured()) {
+    return { ...base, source: 'rule-based' };
+  }
+  const products = data.products || loadJson('products.json');
+  const orders = data.orders || loadJson('orders.json');
+  const policies = data.policies || loadJson('policies.json');
+  const matched = (base.products || [])
+    .map((id) => products.find((p) => p.id === id))
+    .filter(Boolean);
+  const order = base.orderId ? orders.find((o) => o.id === base.orderId) : null;
+  const rewritten = await rewriteReply({
+    message, language: base.language, intent: base.intent,
+    ruleReply: base.reply, products: matched, policies, order,
+  });
+  if (!rewritten) return { ...base, source: 'rule-based' };
+  return { ...base, reply: rewritten, source: 'gemini' };
+}
+
+module.exports = { answerQuery, answerQueryLive, detectLanguage, detectIntent, findProducts, T, loadJson };
