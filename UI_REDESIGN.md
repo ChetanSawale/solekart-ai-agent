@@ -447,3 +447,48 @@ Native controls render dark (`color-scheme:dark`), placeholders
 unchanged. Contrast audit of every same-rule background/text pair:
 lowest 5.01:1 (disabled), all others 6.31:1–21:1; no white-on-white or
 black-on-black. Radius 0, no gradients, routes/behaviour untouched.
+
+## §12 Minimalist, white primary (17 Dec 2026)
+
+User: "go to minimilist design and use white a primary color".
+Brutalism removed entirely (thick borders, hard offset shadows, sharp
+corners, mono/uppercase system) and the black↔white inversion undone.
+
+System: white `#FFFFFF` primary background everywhere; charcoal
+`#111111` text and primary buttons; `#333333` secondary text; light
+grey surfaces `#F7F7F7` / `#F1F1F1`; hairline borders `#E5E5E5` 1px;
+muted `#737373`. Safety orange `#FF4D00` kept only as a tiny accent
+(discount %, ASK AI dot, active nav underline, focus outlines,
+selected-size warning) — the user chose one accent earlier and did
+not revoke it. Soft subtle shadows, rounded corners 12–20px on
+cards/panel/images, pill buttons/chips/search, generous whitespace,
+calm clean sans hierarchy, uppercase only for small labels
+(brand, filter headings, footer headings, agent kicker).
+
+Store: white sticky header with hairline bottom border, simple
+"SoleKart" wordmark with orange dot, plain nav, rounded grey search,
+black pill AI Help. Hero white and spacious, calm large headline,
+black pill primary CTA + outline secondary, example chips as outline
+pills, image in 20px-radius frame with soft shadow. Category tiles
+rounded images, plain labels. Product cards white/borderless,
+rounded image on light grey, brand small grey uppercase, name, bold
+price + struck MRP + orange discount %, rating, size hint, subtle
+Ask AI link, black pill Add to Bag, white circle wishlist button,
+hover image zoom + Quick View bar (pointer-events fix preserved).
+Filters/pages (home/shop/category/product/wishlist/bag/checkout/
+track/login): white, spacious, hairline dividers, rounded inputs,
+black primary / outline secondary buttons, light-grey summary and
+notice surfaces, orange focus outlines. Footer light grey `#F7F7F7`,
+hairline top border, plain columns.
+
+Agent panel: quiet black pill ASK AI launcher with orange dot (no
+badge/auto bubble), white 400px rounded panel (20px radius, hairline
+border, soft shadow), full-screen sheet on phones, white header with
+name/status and round icon buttons, calm welcome + outline suggestion
+pills, light-grey agent bubbles / black user bubbles (18px radius),
+compact product rows with rounded thumbnail + View/Add pills,
+rounded composer with black pill Send and outline voice button.
+Minimize keeps the conversation. Routes/behaviour untouched:
+multi-page, shoe click complete product view, filters/search/sort/
+chips, size-required, bag/checkout/track/wishlist/login OTP, agent
+Ask AI/language/voice/product rows/minimize/Esc, Back, mobile.

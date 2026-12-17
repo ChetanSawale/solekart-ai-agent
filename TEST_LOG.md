@@ -473,3 +473,31 @@ by hex/contrast audit + syntax/ID/API checks, not clicked. Human click
 test: home → shop → shoe complete view → size → bag → checkout →
 track; ASK AI panel welcome → ask → product row → minimize/reopen;
 footer, toast, warnings and inputs readable on black.
+
+## Part 11 — Minimalist, white primary (17 Dec 2026)
+
+User: "go to minimilist design and use white a primary color".
+Brutalism override blocks removed from widget/demo-store.html, palette
+swapped back to white surfaces / charcoal text, minimalist override
+added; widget/widget.css rewritten minimalist; widget.js comment only.
+Palette over `widget/`: `#FFFFFF`, `#111111`, `#333333`, `#737373`,
+`#E5E5E5`, `#F1F1F1`, `#F7F7F7`, `#FF4D00` — white/black/greys/orange
+only, no dark surfaces, no thick borders, no hard shadows, no
+`border-radius:0` except nav underline buttons.
+
+| Check | Result |
+|---|---|
+| `node --check widget/widget.js` + extracted inline script | PASS |
+| IDs / refs | HTML 120 IDs, 0 duplicates, 110 refs, 0 missing; widget 15 IDs, 0 missing refs PASS |
+| Widget hex list | `#FFFFFF` ×90, `#111111` ×170, `#333333` ×19, `#737373` ×32, `#E5E5E5` ×46, `#F1F1F1` ×12, `#F7F7F7` ×37, `#FF4D00` ×27 PASS |
+| Dead `href="#"` | 0 PASS |
+| Server port 3134 `GET /api/health` | `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}` PASS |
+| `GET /` / `/widget.css` / `/widget.js` | 200 / 200 / 200; served body `background:#FFFFFF;color:#111111` PASS |
+| `POST /api/chat` recommend running under 5000 | intent recommend, rule-based picks PASS |
+| `.env` / keys | No `.env` file PASS |
+
+Honest limit: no browser click-through available — verified by
+hex/syntax/ID/API checks, not clicked. Human click test: home →
+shop → shoe complete view → size → bag → checkout → track; ASK AI
+pill → welcome chips → ask → product row View/Add → minimize/reopen;
+phone width full-screen agent sheet, no overflow.

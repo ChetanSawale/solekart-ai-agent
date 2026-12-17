@@ -7,8 +7,8 @@
  * data-api = base URL of the server (defaults to the same origin).
  * It talks to POST /api/chat and renders product rows from productDetails.
  *
- * SoleKart styling lives in widget.css (refined brutalism: black/white/grey
- * + one safety-orange accent). The panel is part of the product, not an ad:
+ * SoleKart styling lives in widget.css (minimalist, white primary:
+ * white/charcoal/light grey + one tiny safety-orange accent). The panel is part of the product, not an ad:
  * quiet ASK AI launcher, no auto-open, no greeting bubble, welcome state
  * with suggested questions, conversation survives minimize/page change.
  */
