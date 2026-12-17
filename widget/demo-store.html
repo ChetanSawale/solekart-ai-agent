@@ -459,6 +459,44 @@
   .card:focus-visible{outline:3px solid #000000;outline-offset:3px}
   .pm-grid img{min-height:420px}
   .pm-delivery{border:2px solid #000000;background:#F5F5F5;padding:10px 13px;font-family:var(--mono);font-size:13px;margin:14px 0}
+
+  /* ===== ONE ACCENT (17 Dec 2026) — safety orange #FF4D00 =====
+     Minimum-colors rule dropped by the user: base stays brutalist
+     black/white/grey, orange is the ONLY added color, used sparingly:
+     discount tags, AI marks, CTA hover/active, active nav marker,
+     focus outlines, price emphasis. No gradients, radius 0. */
+  :root{--accent:#FF4D00}
+  .logo-mark{background:#FF4D00}
+  .promo .promo-dot{background:#FF4D00}
+  .ai-dot{background:#FF4D00}
+  .hdr-btn.ai{box-shadow:4px 4px 0 #FF4D00}
+  .hdr-btn.ai:hover{background:#FF4D00;color:#000000}
+  .hdr-btn:hover,.btn:hover{background:#FF4D00;color:#000000}
+  .hdr-btn.ghost:hover{background:#000000;color:#FFFFFF}
+  nav.mainnav button.active{box-shadow:inset 0 -4px 0 #FF4D00}
+  .hero h1 .hl{border-bottom:6px solid #FF4D00;box-shadow:none}
+  .hero-chip:hover{background:#FF4D00;color:#000000;border-color:#000000}
+  .agent-strip-inner .agent-ico{box-shadow:4px 4px 0 #FF4D00}
+  .card .badge.off{background:#FF4D00;color:#000000}
+  .card .off{background:#FF4D00;color:#000000}
+  .card .ask-ai-link:hover{background:#FF4D00;color:#000000}
+  .card .add-btn:hover{background:#FF4D00;color:#000000}
+  .quick-add:hover{background:#FF4D00;color:#000000}
+  .wishlist.active{background:#FF4D00;color:#000000}
+  .size-pill.active,.pill.active{background:#FF4D00;color:#000000;box-shadow:3px 3px 0 #000000}
+  .filter-group input[type=checkbox],.filter-group input[type=radio]{accent-color:#FF4D00}
+  .chip{box-shadow:3px 3px 0 #FF4D00}
+  .btn.accent{background:#FF4D00;color:#000000}
+  .btn.accent:hover{background:#000000;color:#FFFFFF}
+  .tab.active{box-shadow:inset 0 -4px 0 #FF4D00}
+  .timeline div.done::before{background:#FF4D00}
+  .delivery-bar i{background:#FF4D00}
+  .size-warn{background:#FF4D00;color:#000000}
+  .co-form .pay-row label:has(input:checked){background:#FF4D00;color:#000000}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #FF4D00;outline-offset:2px}
+  .card:focus-visible{outline:3px solid #FF4D00;outline-offset:3px}
+  .row input:focus,.co-form input:focus,.co-form textarea:focus,.auth-form input:focus{outline:3px solid #FF4D00;background:#FFFFFF}
+  .foot a:hover{background:#FF4D00;color:#000000}
 </style>
 </head>
 <body>
@@ -1144,7 +1182,7 @@ function renderProduct(id, box, isPage) {
       '<button class="icon-btn" id="pm-x" aria-label="' + (isPage ? 'Back to shop' : 'Close product details') + '" style="width:32px;height:32px;font-size:14px">✕</button></div>' +
       '<h2>' + p.name + '</h2>' +
       '<p style="margin:0"><span class="rating-badge">★ ' + p.rating + '</span> <span class="muted">(' + p.reviews.toLocaleString('en-IN') + ' reviews)</span></p>' +
-      '<p style="font-size:20px;margin:10px 0 0"><strong>' + inr(p.price) + '</strong> <span class="muted" style="text-decoration:line-through">' + inr(p.mrp) + '</span>' + (off ? ' <span style="color:#FFFFFF;background:#000000;font-weight:700;padding:1px 7px;border-radius:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">' + off + '% off</span>' : '') + '</p>' +
+      '<p style="font-size:20px;margin:10px 0 0"><strong>' + inr(p.price) + '</strong> <span class="muted" style="text-decoration:line-through">' + inr(p.mrp) + '</span>' + (off ? ' <span style="color:#000000;background:#FF4D00;font-weight:700;padding:1px 7px;border-radius:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">' + off + '% off</span>' : '') + '</p>' +
       '<h3 style="margin:16px 0 4px">Description</h3><p style="margin:0">' + p.description + '</p>' +
       '<div class="fit-note"><strong>Fit note:</strong> ' + (p.specs && p.specs.fit ? p.specs.fit : 'True to size — order your usual UK size.') + '</div>' +
       '<div class="size-label"><span>Select size (UK) *</span><button type="button" id="pm-size-guide">Size guide</button></div>' +
@@ -1279,7 +1317,7 @@ function renderCart() {
   // Bag page delivery progress + savings
   var mrpTotal = 0;
   cart.forEach(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); if (p) mrpTotal += p.mrp * c.qty; });
-  if (cart.length && mrpTotal > total) totalEl.innerHTML = 'Total: ' + inr(total) + ' <span style="color:#FFFFFF;background:#000000;font-weight:700;padding:1px 7px;border-radius:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">You save ' + inr(mrpTotal - total) + ' on MRP</span>';
+  if (cart.length && mrpTotal > total) totalEl.innerHTML = 'Total: ' + inr(total) + ' <span style="color:#000000;background:#FF4D00;font-weight:700;padding:1px 7px;border-radius:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">You save ' + inr(mrpTotal - total) + ' on MRP</span>';
   var pct = Math.min(100, Math.round(total / 499 * 100));
   document.getElementById('bag-delivery-fill').style.width = pct + '%';
   document.getElementById('bag-delivery-progress').innerHTML = total >= 499
@@ -1367,7 +1405,7 @@ function openCheckout() {
     '<div style="font-weight:700;margin-bottom:6px">Order summary (' + cart.reduce(function (a, c) { return a + c.qty; }, 0) + ' items)</div>' + lines +
     '<div class="row" style="margin-top:8px"><span>Subtotal</span><strong>' + inr(t.subtotal) + '</strong></div>' +
     '<div class="row"><span>Delivery</span><strong>' + (t.deliveryFee ? inr(t.deliveryFee) : 'FREE') + '</strong></div>' +
-    (t.mrpTotal > t.subtotal ? '<div class="row"><span>You save on MRP</span><strong style="color:#000000;background:#000000;padding:1px 7px;border-radius:0">' + inr(t.mrpTotal - t.subtotal) + '</strong></div>' : '') +
+    (t.mrpTotal > t.subtotal ? '<div class="row"><span>You save on MRP</span><strong style="color:#000000;background:#FF4D00;padding:1px 7px;border-radius:0">' + inr(t.mrpTotal - t.subtotal) + '</strong></div>' : '') +
     '<div class="row" style="border-top:1px solid #E5E5E5;padding-top:6px;margin-top:6px"><span><strong>Total to pay</strong></span><strong>' + inr(t.total) + '</strong></div>';
   document.getElementById('co-name').value = currentUser.name || '';
   document.getElementById('co-notice').innerHTML = '';

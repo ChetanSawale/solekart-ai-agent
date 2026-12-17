@@ -372,3 +372,53 @@ payment), Back to shop.
 
 Behaviour/routes preserved exactly. Verification in TEST_LOG.md
 Part 8. Honest limit: no browser click-through in this task.
+
+## §10 Agent panel redesign + one accent color (17 Dec 2026)
+
+User: "why is our ai agent pop up so stupid looking like a add on random
+web site do some research about asthetic of a website and then design
+it", then "Drop minimum colors — add one accent color".
+
+Research basis: good chat windows feel part of the product, not an ad
+stapled on — quiet launcher, theme-matched fonts/colors, 360–420px wide
+desktop / full-screen phone, no auto-open or pop-up greeting bubble,
+header with assistant name + one line on what it handles, suggested
+opening questions, compact product-card rows in answers, composer pinned
+at bottom, conversation survives minimize/page change. Refined
+neo-brutalism: grid order, clear hierarchy, calm readable body copy,
+generous 24–32px padding, 2–4px solid black borders, hard offset shadow
+with zero blur, radius 0.
+
+What was wrong: floating "AI Help" pill + 390×560 popup, language strip
+and quick-action strip always visible eating space, footnote wall, grey
+bubbles with no labels/timestamps, welcome as a wall-of-text bot message,
+product cards with a text "View" span, no minimize.
+
+Panel now: quiet rectangular ASK AI launcher (mono uppercase, orange
+square mark, hard shadow, no pulse/badge/auto bubble; hides while panel
+open; mobile sits above the bottom bar). Panel docked right, 400px wide,
+tall rail (min(720px, 100vh-48px)), white, 3px black border, 8px hard
+shadow, slide-in; phone = full-screen sheet. Black header: SOLEKART AI,
+mono status "ONLINE — ANSWERS FROM THE CATALOG", square LANG / CALL /
+minimize / close buttons; language picker hidden until LANG tapped.
+Welcome state: mono kicker, large uppercase "HOW CAN I HELP?", one calm
+sentence, suggested-question chips as bordered mono tags. Messages:
+15px readable body, user = black block right, agent = white block with
+2px border + hard grey shadow left, mono "YOU / SOLEKART AI" label +
+timestamp, 18px rhythm. Typing = mono THINKING with blinking orange
+squares. Product answers: compact bordered rows, bordered thumbnail,
+mono brand, uppercase name, mono price/MRP + orange discount tag, VIEW
+and ADD buttons (both open the complete product page, size required,
+chat closes first). Composer pinned: thick-bordered input, placeholder
+"Ask about a shoe, size, order…", bordered CALL square, black SEND,
+mono hint line with languages + "Talk to a human" escalation. Minimize
+and close keep the conversation; reopening restores it.
+
+One accent: safety orange #FF4D00 across storefront + agent panel; base
+stays brutalist black/white/grey. Orange only where it earns attention:
+discount tags/badges and savings tags, AI launcher mark + header status
+square + avatar shadow, primary CTA hover/active, active nav/tab marker,
+focus outlines, selected size pill, suggested-chip hover, typing
+squares, hero highlight underline, timeline/delivery progress. No other
+new colors, no gradients, radius 0, thick borders, hard shadows
+unchanged. Widget hex list is now the previous five plus #FF4D00 only.

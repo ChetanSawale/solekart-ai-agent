@@ -399,3 +399,46 @@ layout, shake animation — code-audited + syntax/ID/API-checked only.
 Human click test: shop → click shoe image (complete page must open) →
 click name → Back → heart (stays, saves) → Ask AI (chat opens) →
 Add to Bag (product page, size required) → pick size → bag → checkout.
+
+## Part 9 — Agent panel redesign + safety-orange accent (17 Dec 2026)
+
+Scope: widget/widget.css (rewritten), widget/widget.js (panel markup,
+welcome state, message rows, product rows, minimize/lang-toggle),
+widget/demo-store.html (one-accent override block + savings tags).
+Server/agent/auth untouched. No commit/push (parent verifies + pushes).
+
+Design: refined brutalist assistant panel per §10 of UI_REDESIGN.md —
+quiet ASK AI launcher, 400px docked rail / full-screen phone, black
+header with LANG/CALL/minimize/close squares, welcome hierarchy with
+suggested chips, labelled timestamped messages, THINKING orange squares,
+compact product rows with VIEW/ADD, pinned composer with CALL + SEND +
+human-handoff hint. One accent #FF4D00 storewide + panel, sparingly;
+base black/white/grey, radius 0, hard shadows unchanged.
+
+Behaviour preserved: open/close/minimize (conversation kept, restored
+on reopen, persists across page navigation), Ask AI per shoe + hero
+chips open chat with context, send/receive, Send disabled in flight,
+language switching (picker now behind LANG), voice CALL buttons,
+product VIEW/ADD open complete product page with size-required flow and
+chat closing first, Esc closes (store handler), chat never covers
+checkout/login (store closes panel first), mobile full-screen sheet,
+launcher above bottom bar, no auto-open/greeting bubble.
+
+Verification results appended below after the run. Honest limit: no
+browser click-through available in this task — code-audited + syntax/
+ID/API-checked only. Human click test: ASK AI launcher → welcome chips
+→ ask → product row VIEW/ADD → minimize → reopen (conversation intact)
+→ LANG pick → CALL → Talk to a human → Esc → phone width full-screen.
+
+| Check | Result |
+|---|---|
+| `node --check widget/widget.js` + extracted inline script | PASS |
+| IDs / refs | HTML 120 IDs, 0 duplicates, 97 refs, 0 missing; widget 15 IDs, 0 missing refs PASS |
+| Widget hex list | `#000000` ×340, `#FFFFFF` ×138, `#FF4D00` ×36, `#F5F5F5` ×30, `#737373` ×30, `#E5E5E5` ×24 — previous five plus safety orange only PASS |
+| `border-radius` non-zero | 0 PASS |
+| Dead `href="#"` | 0 PASS |
+| Server port 3132 `GET /api/health` | `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}` PASS |
+| `GET /` / `/widget.css` / `/widget.js` | 200 / 200 / 200; served home carries 34 × `#FF4D00` PASS |
+| `POST /api/chat` recommend running under 5000 | intent recommend, rule-based picks PASS |
+| `.env` / keys | No `.env` file PASS |
+| Git status | Only TEST_LOG.md, UI_REDESIGN.md, widget/demo-store.html, widget/widget.css, widget/widget.js PASS |

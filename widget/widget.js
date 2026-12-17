@@ -5,12 +5,12 @@
  *   <script src="https://<your-site>/widget.js" data-api="https://<your-site>"></script>
  *
  * data-api = base URL of the server (defaults to the same origin).
- * It talks to POST /api/chat and renders product cards from productDetails.
+ * It talks to POST /api/chat and renders product rows from productDetails.
  *
- * SoleKart styling lives in widget.css (brutalist black/white/grey);
- * opening the chat shows suggested questions,
- * and every agent answer can carry inline product cards (price + MRP +
- * discount + rating).
+ * SoleKart styling lives in widget.css (refined brutalism: black/white/grey
+ * + one safety-orange accent). The panel is part of the product, not an ad:
+ * quiet ASK AI launcher, no auto-open, no greeting bubble, welcome state
+ * with suggested questions, conversation survives minimize/page change.
  */
 (function () {
   var API = (document.currentScript && document.currentScript.getAttribute('data-api')) || window.location.origin;
@@ -19,8 +19,7 @@
     ['en', 'English'], ['hi', 'हिन्दी'], ['mr', 'मराठी'], ['ta', 'தமிழ்'],
     ['bn', 'বাংলা'], ['te', 'తెలుగు'], ['es', 'Español'],
   ];
-  var QUICK = ['Track my order', 'Recommend shoes for running', 'What size should I take?', 'Return policy', 'Talk to human'];
-  // Suggested questions shown the first time the chat opens (tap to ask).
+  // Suggested opening questions in the welcome state (tap to ask).
   var SUGGESTED = [
     'Recommend shoes for running under ₹5000',
     'Compare Nike Air Zoom Runner and Adidas Ultraboost Flow',
@@ -31,30 +30,37 @@
 
   // --- build the DOM ---
   var btn = document.createElement('button');
-  btn.id = 'saa-btn'; btn.setAttribute('aria-label', 'Chat with the AI support agent');
-  btn.innerHTML = '<span class="saa-dot" aria-hidden="true"></span><span>AI Help</span>';
+  btn.id = 'saa-btn'; btn.setAttribute('aria-label', 'Ask SoleKart AI');
+  btn.innerHTML = '<span class="saa-dot" aria-hidden="true"></span><span>Ask AI</span>';
   var panel = document.createElement('div');
   panel.id = 'saa-panel'; panel.style.display = 'none';
-  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'AI support chat');
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'SoleKart AI support chat');
   panel.innerHTML =
     '<div id="saa-head"><div class="saa-avatar">AI</div>' +
     '<div class="saa-head-text"><strong>SoleKart AI</strong>' +
-    '<span class="saa-status"><i></i>Online · 7 languages</span></div>' +
-    '<button class="saa-voice" id="saa-voice-btn" title="Voice support via Twilio">Voice</button>' +
-    '<button id="saa-close" aria-label="Close">✕</button></div>' +
+    '<span class="saa-status"><i></i>Online — answers from the catalog</span></div>' +
+    '<button class="saa-head-btn" id="saa-lang-btn" title="Language" aria-label="Choose language">Lang</button>' +
+    '<button class="saa-head-btn" id="saa-call-btn" title="Voice support via Twilio" aria-label="Voice call support">Call</button>' +
+    '<button class="saa-head-btn" id="saa-min" title="Minimize" aria-label="Minimize chat">–</button>' +
+    '<button id="saa-close" aria-label="Close chat">✕</button></div>' +
     '<div id="saa-lang"></div>' +
     '<div id="saa-msgs"></div>' +
-    '<div id="saa-quick"></div>' +
-    '<div id="saa-input-row"><input id="saa-input" placeholder="Ask about shoes, orders, returns…" autocomplete="off" aria-label="Ask the AI agent"><button id="saa-send">Send</button></div>' +
-    '<div class="saa-footnote">Answers come from the SoleKart catalog — prices &amp; stock are never guessed. Voice calls run on Twilio.</div>';
+    '<div id="saa-composer">' +
+    '<div id="saa-input-row">' +
+    '<input id="saa-input" placeholder="Ask about a shoe, size, order…" autocomplete="off" aria-label="Ask the AI agent">' +
+    '<button id="saa-voice-btn" title="Voice support via Twilio" aria-label="Voice call support">Call</button>' +
+    '<button id="saa-send">Send</button></div>' +
+    '<div class="saa-hint"><span>English · हिन्दी · मराठी + 4 more</span>' +
+    '<button type="button" id="saa-human">Talk to a human</button></div>' +
+    '</div>';
   document.body.appendChild(btn);
   document.body.appendChild(panel);
 
   var msgs = panel.querySelector('#saa-msgs');
   var input = panel.querySelector('#saa-input');
 
-  // Language picker — just a hint label; the agent auto-detects the language
-  // you actually type in. Picking one inserts a greeting in that language.
+  // Language picker — hidden until LANG is tapped; the agent auto-detects
+  // the language you actually type in. Picking one sends a greeting in it.
   var langDiv = panel.querySelector('#saa-lang');
   var greetings = {
     en: 'Hello! How can I help you?', hi: 'नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?',
@@ -65,94 +71,115 @@
   LANGS.forEach(function (l) {
     var b = document.createElement('button');
     b.className = 'saa-lang-btn'; b.textContent = l[1];
-    // FIX: picking a language gave no visual feedback — the button looked
-    // dead. It now shows as selected.
     b.onclick = function () {
       langDiv.querySelectorAll('.saa-lang-btn').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
+      langDiv.classList.remove('open');
       addMsg('user', greetings[l[0]]); send(greetings[l[0]]);
     };
     langDiv.appendChild(b);
   });
-
-  var quickDiv = panel.querySelector('#saa-quick');
-  QUICK.forEach(function (q) {
-    var b = document.createElement('button');
-    b.className = 'saa-quick-btn'; b.textContent = q;
-    b.onclick = function () { ask(q); };
-    quickDiv.appendChild(b);
-  });
+  panel.querySelector('#saa-lang-btn').onclick = function () {
+    langDiv.classList.toggle('open');
+  };
+  panel.querySelector('#saa-human').onclick = function () { ask('Talk to human'); };
 
   function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
   function discount(p) {
     if (!p.mrp || p.mrp <= p.price) return 0;
     return Math.round((1 - p.price / p.mrp) * 100);
   }
+  function nowTime() {
+    var d = new Date();
+    var h = d.getHours(), m = d.getMinutes();
+    var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+    return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+  }
 
   function addMsg(who, text, products) {
+    var row = document.createElement('div');
+    row.className = 'saa-row saa-row-' + who;
+    var meta = document.createElement('div');
+    meta.className = 'saa-meta';
+    meta.innerHTML = '<b></b><span></span>';
+    meta.querySelector('b').textContent = who === 'user' ? 'You' : 'SoleKart AI';
+    meta.querySelector('span').textContent = nowTime();
     var d = document.createElement('div');
     d.className = 'saa-msg saa-' + who;
     d.textContent = text;
-    msgs.appendChild(d);
+    row.appendChild(meta); row.appendChild(d);
+    msgs.appendChild(row);
     (products || []).forEach(function (p) {
       var c = document.createElement('div');
       c.className = 'saa-card';
       var off = discount(p);
       c.innerHTML = '<img src="' + p.image_url + '" alt="" loading="lazy">' +
-        '<div class="saa-card-body"><span class="saa-card-name"></span>' +
-        '<span class="saa-card-meta"></span><br>' +
-        '<span class="saa-card-price"></span> ' +
-        (p.mrp > p.price ? '<span class="saa-card-mrp"></span> ' : '') +
-        (off ? '<span class="saa-card-off"></span>' : '') + '<br>' +
-        '<span class="saa-card-rating">★ ' + p.rating + '</span> ' +
-        '<span class="saa-card-view">View</span><br>' +
-        '<button type="button" class="saa-card-add">Add to Bag</button></div>';
+        '<div class="saa-card-body">' +
+        '<span class="saa-card-brand"></span>' +
+        '<span class="saa-card-name"></span>' +
+        '<span class="saa-card-meta"></span>' +
+        '<span class="saa-card-priceline"><span class="saa-card-price"></span>' +
+        (p.mrp > p.price ? '<span class="saa-card-mrp"></span>' : '') +
+        (off ? '<span class="saa-card-off"></span>' : '') + '</span>' +
+        '<span class="saa-card-rating">★ ' + p.rating + '</span>' +
+        '<span class="saa-card-actions">' +
+        '<button type="button" class="saa-card-view">View</button>' +
+        '<button type="button" class="saa-card-add">Add</button>' +
+        '</span></div>';
+      c.querySelector('.saa-card-brand').textContent = p.brand;
       c.querySelector('.saa-card-name').textContent = p.name;
-      c.querySelector('.saa-card-meta').textContent = p.brand + ' · ' + p.category + ' · Sizes ' + (p.sizes || []).join(', ');
+      c.querySelector('.saa-card-meta').textContent = p.category + ' · UK ' + (p.sizes || []).join(', ');
       c.querySelector('.saa-card-price').textContent = fmt(p.price);
       var mrpEl = c.querySelector('.saa-card-mrp');
       if (mrpEl) mrpEl.textContent = fmt(p.mrp);
       var offEl = c.querySelector('.saa-card-off');
       if (offEl) offEl.textContent = off + '% off';
-      // Agent cards: View and Add to Bag both open the product PAGE because
-      // a UK size is mandatory before anything goes in the bag. Close the
-      // chat panel first so the page is fully visible.
-      c.querySelector('.saa-card-add').onclick = function (e) {
-        e.stopPropagation();
+      // View and Add both open the complete product PAGE because a UK size
+      // is mandatory before anything goes in the bag. Close the panel first
+      // so the page is fully visible.
+      function openProduct(e) {
+        if (e) e.stopPropagation();
         closePanel();
         if (window.ShoeStore && window.ShoeStore.openProduct) window.ShoeStore.openProduct(p.id);
-      };
-      c.onclick = function () {
-        closePanel();
-        if (window.ShoeStore && window.ShoeStore.openProduct) window.ShoeStore.openProduct(p.id);
-      };
+      }
+      c.querySelector('.saa-card-add').onclick = openProduct;
+      c.querySelector('.saa-card-view').onclick = openProduct;
+      c.onclick = function () { openProduct(null); };
       msgs.appendChild(c);
     });
     msgs.scrollTop = msgs.scrollHeight;
   }
 
-  function showSuggested() {
-    var label = document.createElement('div');
-    label.className = 'saa-suggest-label'; label.textContent = 'Try asking';
-    msgs.appendChild(label);
+  // Welcome state: calm hierarchy, one sentence, suggested questions.
+  function showWelcome() {
+    var w = document.createElement('div');
+    w.className = 'saa-welcome';
+    w.innerHTML =
+      '<div class="saa-kicker">SoleKart Support</div>' +
+      '<h2>How can I help?</h2>' +
+      '<p>I explain and compare all 60 shoes, help with sizes, track orders ' +
+      'and explain returns — in your language, from the real catalog.</p>' +
+      '<div class="saa-suggest-label">Try asking</div>';
     SUGGESTED.forEach(function (q) {
       var b = document.createElement('button');
       b.className = 'saa-suggest'; b.type = 'button'; b.textContent = q;
       b.onclick = function () { ask(q); };
-      msgs.appendChild(b);
+      w.appendChild(b);
     });
+    msgs.appendChild(w);
     msgs.scrollTop = msgs.scrollHeight;
   }
 
-  var sendPending = false; // FIX: rapid double-sends used to stack duplicate
-  // typing indicators and answers. The Send button is disabled while a
-  // reply is in flight.
+  var sendPending = false; // rapid double-sends used to stack duplicate
+  // typing indicators and answers. Send is disabled while a reply flies.
   var sendBtn = panel.querySelector('#saa-send');
   function send(text) {
     if (sendPending) return;
     sendPending = true; sendBtn.disabled = true;
     var typing = document.createElement('div');
-    typing.className = 'saa-msg saa-bot saa-typing'; typing.textContent = 'Agent is typing';
+    typing.className = 'saa-row saa-row-bot';
+    typing.innerHTML = '<div class="saa-msg saa-bot saa-typing">Thinking' +
+      '<span class="saa-sq"></span><span class="saa-sq"></span><span class="saa-sq"></span></div>';
     msgs.appendChild(typing); msgs.scrollTop = msgs.scrollHeight;
     fetch(API + '/api/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -177,37 +204,40 @@
 
   function openPanel() {
     panel.style.display = 'flex';
-    if (!msgs.children.length) {
-      addMsg('bot', 'Hello! I\'m SoleKart AI. Ask me about any shoe — running, sneakers, formal, sports — compare two shoes, check your size, or track your order. I reply in your language.');
-      showSuggested();
-    }
+    btn.style.display = 'none'; // panel replaces the launcher, never stacks on it
+    if (!msgs.children.length) showWelcome();
     setTimeout(function () { input.focus(); }, 50);
   }
-  function closePanel() { panel.style.display = 'none'; }
-  // FIX: the Voice button used to send "How do I talk to support on a voice
-  // call?" to the agent — but the agent has no voice intent, so it answered
-  // with random running-shoe recommendations. The voice answer is now given
-  // by the widget itself (the agent brain is unchanged, as required).
+  // Minimize and close both keep the conversation in the DOM; reopening
+  // restores it exactly, across page navigation too.
+  function closePanel() {
+    panel.style.display = 'none';
+    btn.style.display = 'flex';
+  }
+  // The Voice answer is given by the widget itself (the agent brain has no
+  // voice intent and used to answer with random shoe recommendations).
   function showVoiceInfo() {
     if (panel.style.display === 'none') openPanel();
     addMsg('bot', 'Voice support runs on Twilio — the same agent brain as this chat, spoken aloud in your language.\n\nCall the store number and just talk: ask about any shoe, your size, or an order, and the agent answers on the call. If it cannot help, it connects you to a human.\n\nTo go live, the store sets TWILIO_PHONE_NUMBER in .env and points it at the /voice webhook. Until then, chat here — it answers the same questions.');
   }
 
-  panel.querySelector('#saa-send').onclick = function () {
+  sendBtn.onclick = function () {
     var v = input.value.trim();
     if (!v) return;
     addMsg('user', v); input.value = ''; send(v);
   };
-  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') panel.querySelector('#saa-send').click(); });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendBtn.click(); });
   btn.onclick = function () {
     if (panel.style.display === 'none') openPanel();
-    else panel.style.display = 'none';
+    else closePanel();
   };
   panel.querySelector('#saa-close').onclick = closePanel;
+  panel.querySelector('#saa-min').onclick = closePanel;
   panel.querySelector('#saa-voice-btn').onclick = showVoiceInfo;
+  panel.querySelector('#saa-call-btn').onclick = showVoiceInfo;
 
-  // Public handle so the store can drive the agent (hero button, product modal).
-  // close() lets the store hide the panel before Quick View / navigation.
+  // Public handle so the store can drive the agent (hero button, Ask AI
+  // per shoe). close() hides the panel before Quick View / navigation.
   window.SoleKartAgent = { open: openPanel, ask: ask, close: closePanel, voice: showVoiceInfo };
   window.ShoeStoreAgent = window.SoleKartAgent;
 })();
