@@ -422,3 +422,28 @@ focus outlines, selected size pill, suggested-chip hover, typing
 squares, hero highlight underline, timeline/delivery progress. No other
 new colors, no gradients, radius 0, thick borders, hard shadows
 unchanged. Widget hex list is now the previous five plus #FF4D00 only.
+
+## §11 Black ↔ white inversion (17 Dec 2026)
+
+User: "change black to white and white to black". Full theme inversion,
+brutalism + one safety-orange accent kept. Palette mapping:
+`#FFFFFF` surfaces → `#000000`; `#000000` text/borders/buttons →
+`#FFFFFF`; soft surface `#F5F5F5` → `#111111`; hairlines/shadows
+`#E5E5E5` → `#333333`; muted text/shadows `#737373` → `#A3A3A3`;
+safety orange `#FF4D00` unchanged, and text on orange stays black
+(6.31:1 vs white-on-orange ~3:1).
+
+Result: black page/header/cards/filters/pages with white text and 2–3px
+white borders, hard white/grey offset shadows, white announcement strip
+and white footer with black text (true swap), white primary buttons /
+ADD TO BAG bars / ASK AI launcher with black text, black secondary
+buttons with white borders, orange discount tags, focus outlines,
+selected size and hover states unchanged. Agent panel: black panel,
+white border/shadow, white header bar with black text, user message
+white block, agent message black block with white border, black chips
+with white borders (orange hover), black composer input, white SEND.
+Native controls render dark (`color-scheme:dark`), placeholders
+`#A3A3A3` on black, selection orange with black text. Product photos
+unchanged. Contrast audit of every same-rule background/text pair:
+lowest 5.01:1 (disabled), all others 6.31:1–21:1; no white-on-white or
+black-on-black. Radius 0, no gradients, routes/behaviour untouched.

@@ -442,3 +442,34 @@ ID/API-checked only. Human click test: ASK AI launcher → welcome chips
 | `POST /api/chat` recommend running under 5000 | intent recommend, rule-based picks PASS |
 | `.env` / keys | No `.env` file PASS |
 | Git status | Only TEST_LOG.md, UI_REDESIGN.md, widget/demo-store.html, widget/widget.css, widget/widget.js PASS |
+
+## Part 10 — Black ↔ white inversion (17 Dec 2026)
+
+User: "change black to white and white to black". Literal hex swap in
+widget/demo-store.html + widget/widget.css (widget.js has no inline
+colors): white surfaces → black, black text/borders → white,
+`#F5F5F5`→`#111111`, `#E5E5E5`→`#333333`, `#737373`→`#A3A3A3`,
+orange `#FF4D00` unchanged with black text kept on orange. Added
+`color-scheme:dark`, `#A3A3A3` placeholders, orange selection.
+Contrast audit (same-rule bg/text pairs): black/white 21:1, #111/white
+18.88:1, orange/black 6.31:1, #333/#A3A3A3 disabled 5.01:1 — no
+white-on-white or black-on-black (badges, toast, warnings, savings
+tags, specs, timeline, chat labels checked).
+
+| Check | Result |
+|---|---|
+| `node --check widget/widget.js` + extracted inline script | PASS |
+| IDs / refs | HTML 120 IDs, 0 duplicates, 110 refs, 0 missing; widget 13 IDs, 0 missing PASS |
+| Widget hex list | `#FFFFFF` ×315, `#000000` ×160, `#FF4D00` ×38, `#A3A3A3` ×31, `#111111` ×30, `#333333` ×24 — black/white/greys/orange only PASS |
+| `border-radius` non-zero | 0 PASS |
+| Dead `href="#"` | 0 PASS |
+| Server port 3133 `GET /api/health` | `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}` PASS |
+| `GET /` / `/widget.css` / `/widget.js` | 200 / 200 / 200; served body `background:#000000;color:#FFFFFF` PASS |
+| `POST /api/chat` recommend running under 5000 | intent recommend, rule-based picks PASS |
+| `.env` / keys | No `.env` file PASS |
+
+Honest limit: no browser click-through available — inversion verified
+by hex/contrast audit + syntax/ID/API checks, not clicked. Human click
+test: home → shop → shoe complete view → size → bag → checkout →
+track; ASK AI panel welcome → ask → product row → minimize/reopen;
+footer, toast, warnings and inputs readable on black.
