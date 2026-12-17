@@ -243,3 +243,116 @@ committed or pushed by this task (parent verifies + pushes).
 Not click-verified (no browser available): hero query chips, per-card
 "Ask AI about this shoe" links, hover Quick View, modal/drawer motion,
 mobile layout — code-audited only.
+
+## Part 7 — Multi-page + premium palette + options audit (17 Dec 2026, no keys)
+
+Scope: `widget/demo-store.html`, `widget/widget.css`, `widget/widget.js`,
+`UI_REDESIGN.md` §8. Server/agent/auth/package untouched; nothing
+committed or pushed by this task (parent verifies + pushes).
+User feedback addressed: only one page → hash-routed pages; colours
+disliked → ivory/charcoal/tan palette; options not functioning → full
+audit below.
+
+### Routes added (all hash-based, Back works, scroll-to-top, active nav)
+`#/home`, `#/shop`, `#/shop/Running|Sneakers|Formal|Sports|Sandals|Boots`
+(+ `?q=` search), `#/product/<id>`, `#/wishlist`, `#/bag`, `#/checkout`,
+`#/track[/<orderId>]`, `#/login[/signup|/otp]`. Header, footer and AI
+chat overlay persist. Unknown route → home; unknown product → not-found
+page with Shop / Ask AI.
+
+### Palette
+Ivory `#FAF8F5` / white, charcoal `#1C1B1A`, tan `#B08D57` accent
+(discount tags charcoal-on-tan, contrast 5.56:1; white-on-tan 3.09:1
+never used), stone `#F1ECE6`, warm grey `#6F6A64` (5.05:1 on ivory).
+Old accent + its name: 0 occurrences in `widget/` (grep). No gradients.
+
+### Options audit — every interactive element (PASS = already worked,
+### FIXED = was dead/wrong and now works)
+Header: logo → `#/home` FIXED (was `/` reload); Home nav FIXED (new);
+Shop nav FIXED (new); category nav ×6 → category pages FIXED; search
+input/suggestions (case-insensitive) PASS; search clear ✕ FIXED (new);
+search Enter → shop FIXED; AI Help pill PASS; Track button FIXED (new);
+wishlist icon → wishlist page FIXED (was modal); bag icon → bag page
+FIXED (was drawer); Log in → login page FIXED (was modal); Log out PASS
+(now also returns home); user name display PASS.
+Home: hero Ask AI PASS; Shop now → `#/shop` FIXED (was scroll);
+example chips ×4 PASS; agent-strip Ask AI PASS; category tiles ×6 →
+category pages FIXED; View all 60 shoes FIXED (new); trust row static
+text (no control) PASS; voice "Ask about voice calls" PASS.
+Shop: sidebar category radios FIXED (navigate); brand radios FIXED
+(selection no longer resets on sidebar rebuild); price radios PASS;
+size pills FIXED (selection preserved); gender pills PASS; 40%-off
+checkbox PASS; Clear all PASS (also resets sort + search clear state);
+active chips ×7 remove buttons PASS; sort dropdown PASS; mobile
+Filters open/close/overlay/Apply PASS; mobile nav FIXED (was hidden,
+now scrollable); empty-grid Clear all filters PASS.
+Cards: card click → product page FIXED (was modal); Quick View hover →
+size-picker modal PASS; wishlist heart toggle PASS (updates wishlist
+page + count); Add to Bag → product page size picker FIXED; Ask AI
+about this shoe PASS.
+Product page + Quick View: size pills (required, warning + shake,
+Add disabled until picked) PASS; quantity −/+ PASS; Add to Bag →
+bag page FIXED; Ask AI PASS; Save/Saved wishlist toggle FIXED (new);
+Size guide → chat PASS; Back to shop / Close / ✕ FIXED; backdrop click
+(Quick View) PASS; not-found Shop/Ask AI FIXED (new).
+Wishlist page: View → product page FIXED; Add to Bag → product page
+FIXED; Remove PASS (re-renders page); empty-state Shop shoes FIXED;
+Continue shopping FIXED.
+Bag page: quantity −/+ PASS; Remove PASS; Clear cart PASS; Continue
+shopping FIXED (new); Checkout → checkout page FIXED; delivery
+progress + MRP savings PASS (moved from drawer).
+Checkout page: logged-out guard → login + return FIXED; unverified →
+OTP tab FIXED; empty-bag guard → bag + notice FIXED; name/phone
+(10-digit, 6–9)/address/city/PIN (6-digit) validation PASS; payment
+UPI/Card/COD PASS; Place order → confirmation + trackable ID PASS
+(server unchanged, not re-submitted in this test to avoid mutating
+orders data); Track <id> → `#/track/<id>` FIXED; Continue shopping →
+shop FIXED; Back to bag FIXED; expired-session 401 → login FIXED.
+Track page: Track button PASS; Enter key FIXED; Ask AI to track PASS;
+invalid ID error PASS; timeline PASS.
+Login page: tabs (login/signup/OTP, hash-synced) FIXED; email login
+PASS (demo account verified via API); signup → OTP tab + auto-send
+PASS; Send OTP + 30s resend countdown + 429 message PASS; Verify OTP
+PASS; Continue with Google PASS (real `/api/auth/google` href, server
+handles not-configured); Back to home FIXED; post-login return to
+checkout/shop FIXED.
+Footer: Shop categories ×6 real `#/shop/<Category>` hrefs FIXED (were
+`href="#"`); Track order → `#/track` FIXED; Returns / Size guide /
+Talk to agent / Why SoleKart / Voice / 7 languages → chat PASS
+(preventDefault kept, hrefs no longer dead `#`).
+Chat widget: floating AI Help open/close PASS; language picker ×7
+(selected state + greeting) PASS; quick buttons ×5 PASS; suggested
+questions ×5 PASS; Send + Enter PASS; Send disabled in flight PASS;
+Voice button PASS (widget answers voice itself); agent card View →
+product page FIXED; agent card Add to Bag → product page FIXED;
+Esc closes Quick View → filters → chat PASS.
+Dead-link scan: `href="#"` occurrences in `widget/` = 0. Inline
+`onclick` remaining: 1 (empty-grid Clear filters, target exists).
+
+### Verification (local server port 3127)
+| Check | Result |
+|---|---|
+| `node --check widget/widget.js` + extracted inline script | PASS |
+| ID resolution (118 ids, 0 duplicates; 109 refs; 45 handler targets) | PASS — none missing |
+| Pages present (`page-home/shop/product/wishlist/bag/checkout/track/login`) | PASS |
+| Old accent/name + gradients + `href="#"` in `widget/` | 0 occurrences PASS |
+| `GET /api/health` | `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}` PASS |
+| `GET /` / `/widget.css` / `/widget.js` | 200 / 200 / 200 (home 95,676 bytes) PASS |
+| `GET /api/products` | 60 PASS |
+| `GET /api/products?category=Running&search=nike` | 2 (Air Zoom Runner, Air Swift Run) PASS |
+| `GET /api/products/S001` | Air Zoom Runner, UK 6–11 PASS |
+| `GET /api/orders/ORD1002` | Out for delivery, Ultraboost Flow (UK 10) PASS |
+| `POST /api/chat` recommend under 5000 | intent recommend, source rule-based, 3 cards PASS |
+| `POST /api/chat` Hindi query | language hi PASS |
+| `POST /api/chat` unknown query | escalate true, source rule-based PASS |
+| `POST /api/auth/login` demo account | user + token returned PASS |
+| `.env` / key values | No `.env` file; nothing created PASS |
+| Server log | Clean (dev JWT warning only); test server stopped PASS |
+
+Not click-verified (no browser available in this task): hash
+navigation/Back, page transitions, hover Quick View, mobile nav and
+filter drawer, size-warning shake, checkout submit click-through —
+code-audited + syntax/ID/API-checked only. Human click test:
+home → Shop → Running → product → Add without size (must block) →
+pick size → bag → checkout (log in) → place order → Track ID →
+wishlist heart → wishlist page → footer links → chat Ask AI.

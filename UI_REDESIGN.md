@@ -236,3 +236,86 @@ Behaviour preserved exactly (see §6 list). Agent/auth/server untouched.
 Verification in TEST_LOG.md Part 6. Honest limit: no browser
 click-through — hero chips, Ask-AI card links and hover states were
 code-audited + API/syntax/ID-checked, not clicked in a browser.
+
+## 8. Multi-page store + premium palette + options audit (17 Dec 2026)
+
+User direction: "does it have only one page also dont like the colors you
+use and the option are not functioning i think / make those changes and
+push changes to github" (parent pushes; this task did not commit/push).
+
+### Multi-page (hash routing, no server change)
+The single long page with modal/drawer flows is now separate full page
+views, with header, footer and the AI chat overlay persisting across all
+of them. Navigating changes the hash, scrolls to top, updates the active
+nav state and document title, and browser Back works:
+
+- `#/home` — agent-first hero, example chips, agent strip, category
+  tiles + "View all 60 shoes", trust row, voice section.
+- `#/shop` — all shoes with left filters, sort, chips, grid.
+- `#/shop/Running|Sneakers|Formal|Sports|Sandals|Boots` — category shop
+  (header nav, tiles, sidebar and footer all land here).
+- `#/product/<id>` (e.g. `#/product/S001`) — full product page: image,
+  price/discount, fit note, size picker (required), quantity, specs,
+  Add to Bag, Ask AI, Save to wishlist, Size guide, Back to shop.
+  Card click, card Add to Bag, wishlist View/Add and agent-card
+  View/Add all open this page. Hover Quick View remains as the only
+  product modal (size-picker preview); adding from either goes to bag.
+- `#/wishlist` — saved shoes with View / Add to Bag / Remove, empty
+  state with Shop button, Continue shopping.
+- `#/bag` — bag lines with qty +/−, Remove, MRP savings, free-delivery
+  progress, Checkout, Clear cart, Continue shopping. (Bag drawer
+  removed; bag is a page.)
+- `#/checkout` — address + payment form, order summary, validation,
+  confirmation with trackable order ID, Track / Continue shopping,
+  Back to bag. Guards: logged-out → login page (returns to checkout
+  after login), unverified email → OTP tab, empty bag → bag page with
+  notice, expired session → login.
+- `#/track` and `#/track/<orderId>` — order tracker with timeline;
+  Enter key works; Ask AI to track it kept.
+- `#/login`, `#/login/signup`, `#/login/otp` — email login, signup
+  (auto-switches to OTP + sends code), OTP send/resend with 30s
+  countdown, Google button, Back to home. Login returns to checkout
+  when that is where the shopper was headed.
+
+Search from any page lands on `#/shop?q=…`; typing on the shop page
+updates the hash with replaceState so Back is not flooded. Unknown
+routes fall back to home; unknown product IDs show a not-found page
+with Shop / Ask AI actions.
+
+### New colours (previous accent removed entirely)
+Minimalist premium palette, applied consistently to header, hero,
+cards, filters, every page, chat and footer; no neon, no gradients:
+
+- Ivory `#FAF8F5` / white `#FFFFFF` backgrounds
+- Charcoal `#1C1B1A` text and solid primary buttons (hover `#38332E`)
+- Warm tan `#B08D57` accent, sparingly: discount/savings tags with
+  charcoal bold text (contrast 5.56:1 — white on tan is only 3.09:1,
+  so it is never used that way), active nav underline, AI pill outline
+  and dot, focus outlines, hero underline, chat avatar/status
+- Stone `#F1ECE6` soft surfaces (image ground, search, footer, success)
+- Warm grey `#6F6A64` secondary text (5.05:1 on ivory), line `#E7E0D6`
+
+The old accent colour and its name occur 0 times in `widget/`
+(verified by grep); the chat widget (`widget.css`) uses the same
+palette. Agent-first identity kept: AI Help pill, hero example chips,
+per-card "Ask AI about this shoe", SoleKart AI chat.
+
+### Options fixed in the audit (full list in TEST_LOG.md Part 7)
+Logo no longer reloads `/`; Shop now / View all navigate to the shop
+page; footer category links are real `#/shop/<Category>` hrefs and
+Help/Why links navigate or open chat (no dead `href="#"` anywhere);
+search gained a clear (✕) button and Enter-to-shop; brand/size filter
+selections no longer reset when the sidebar rebuilds; mobile category
+nav is visible and scrollable instead of hidden; track input accepts
+Enter; product not-found, empty-bag checkout and logged-out checkout
+all land somewhere useful instead of looking dead.
+
+Behaviour preserved: 60 shoes, filters/search (case-insensitive,
+debounce, sequence guard)/sort/chips, size-required warning + shake,
+real checkout validation + trackable orders, OTP flow, guest Add to
+Bag with login only at checkout, agent chat + Ask AI per shoe, voice
+info, language picker, Send disabled in flight, Esc closes Quick
+View/filters/chat. Server/agent/auth/package untouched.
+Verification in TEST_LOG.md Part 7. Honest limit: no browser
+click-through was available — routing and every option were
+code-audited + syntax/ID/API-checked, not clicked in a browser.

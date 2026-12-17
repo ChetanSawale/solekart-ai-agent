@@ -7,8 +7,8 @@
  * data-api = base URL of the server (defaults to the same origin).
  * It talks to POST /api/chat and renders product cards from productDetails.
  *
- * Distinctly SoleKart styling lives in widget.css (AJIO-inspired minimalist
- * grid, black + lime identity); opening the chat shows suggested questions,
+ * SoleKart styling lives in widget.css (minimalist ivory/charcoal/tan);
+ * opening the chat shows suggested questions,
  * and every agent answer can carry inline product cards (price + MRP +
  * discount + rating).
  */
@@ -114,12 +114,9 @@
       if (mrpEl) mrpEl.textContent = fmt(p.mrp);
       var offEl = c.querySelector('.saa-card-off');
       if (offEl) offEl.textContent = off + '% off';
-      // FIX: agent cards used to be View-only — there was no Add to Bag, even
-      // though the task calls for one. Both actions route through the product
-      // modal because a UK size is mandatory before anything goes in the bag;
-      // adding sizeless from the chat was one of the dead-end behaviours.
-      // Also FIX: the chat panel floats above the modal (z-index), so the
-      // modal used to open invisibly behind the panel. Close the panel first.
+      // Agent cards: View and Add to Bag both open the product PAGE because
+      // a UK size is mandatory before anything goes in the bag. Close the
+      // chat panel first so the page is fully visible.
       c.querySelector('.saa-card-add').onclick = function (e) {
         e.stopPropagation();
         closePanel();
@@ -210,8 +207,7 @@
   panel.querySelector('#saa-voice-btn').onclick = showVoiceInfo;
 
   // Public handle so the store can drive the agent (hero button, product modal).
-  // close() lets the store hide the panel before opening a modal/drawer —
-  // the panel floats above them, so an open panel used to cover them.
+  // close() lets the store hide the panel before Quick View / navigation.
   window.SoleKartAgent = { open: openPanel, ask: ask, close: closePanel, voice: showVoiceInfo };
   window.ShoeStoreAgent = window.SoleKartAgent;
 })();
