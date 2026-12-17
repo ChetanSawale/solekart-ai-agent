@@ -1,114 +1,163 @@
-/* widget.css — Support AI chat widget (SoleKart).
- * Multi-page premium palette (17 Dec 2026): ivory #FAF8F5 / white surfaces,
- * charcoal #1C1B1A text, warm tan #B08D57 accent sparingly (AI dot/avatar,
- * discount tags with charcoal text at 5.56:1 contrast, outlines), stone
- * #F1ECE6 soft surfaces. Panel floats above pages; store closes it before
- * Quick View. */
+/* widget.css — Support AI chat widget (SoleKart brutalism).
+ * Minimum colors: black #000000, white #FFFFFF, greys #F5F5F5 /
+ * #E5E5E5 / #737373 ONLY. Thick black borders, sharp corners,
+ * hard offset shadows, monospace labels. Panel floats above
+ * pages; store closes it before Quick View. */
+* { border-radius: 0 !important; }
 :root {
-  --saa-ink: #1C1B1A;
-  --saa-muted: #6F6A64;
-  --saa-line: #E7E0D6;
-  --saa-accent: #B08D57;
-  --saa-tan: #B08D57;
+  --saa-ink: #000000;
+  --saa-muted: #737373;
+  --saa-line: #E5E5E5;
+  --saa-accent: #000000;
+  --saa-accent: #000000;
 }
 
 /* --- Floating button: plain black pill --- */
 #saa-btn {
-  border-color: var(--saa-tan);
+  border-color: var(--saa-accent);
   position: fixed; right: 18px; bottom: 18px; z-index: 9999;
   display: flex; align-items: center; gap: 8px;
-  background: #1C1B1A; color: #FAF8F5; border: 1px solid var(--saa-tan); border-radius: 999px;
+  background: #000000; color: #FFFFFF; border: 1px solid var(--saa-accent); border-radius:0;
   padding: 12px 20px; font-size: 14px; font-weight: 600; letter-spacing: .3px; cursor: pointer;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+  box-shadow: 5px 5px 0 #737373;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-#saa-btn:hover { background: #38332E; }
+#saa-btn:hover { background: #000000; }
 #saa-btn .saa-spark { display: none; }
 #saa-btn .saa-btn-sub { display: none; }
-#saa-btn .saa-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--saa-tan); flex: none; }
+#saa-btn .saa-dot { width: 8px; height: 8px; border-radius:0; background: var(--saa-accent); flex: none; }
 
 /* --- Panel --- */
 #saa-panel {
   position: fixed; right: 18px; bottom: 76px; z-index: 9999;
   width: min(390px, calc(100vw - 36px)); height: 560px; max-height: calc(100vh - 104px);
-  background: #FFFFFF; border: 1px solid var(--saa-line); border-radius: 16px;
-  box-shadow: 0 16px 44px rgba(0, 0, 0, .16);
+  background: #FFFFFF; border: 1px solid var(--saa-line); border-radius:0;
+  box-shadow: 8px 8px 0 #000000;
   display: flex; flex-direction: column; overflow: hidden;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--saa-ink);
 }
 #saa-head {
-  background: #1C1B1A; border-top: 3px solid var(--saa-tan); color: #fff; padding: 14px 16px;
+  background: #000000; border-top: 3px solid var(--saa-accent); color: #FFFFFF; padding: 14px 16px;
   border-bottom: 1px solid var(--saa-line);
   display: flex; align-items: center; gap: 10px;
 }
 #saa-head .saa-avatar {
-  width: 34px; height: 34px; border-radius: 50%; flex: none;
-  background: var(--saa-tan); color: #1C1B1A;
+  width: 34px; height: 34px; border-radius:0; flex: none;
+  background: var(--saa-accent); color: #000000;
   display: flex; align-items: center; justify-content: center;
   font-size: 11px; font-weight: 800; letter-spacing: .5px;
 }
 #saa-head .saa-head-text { flex: 1; min-width: 0; }
 #saa-head strong { font-size: 14px; display: block; font-weight: 700; }
-#saa-head .saa-status { font-size: 11px; color: #E7E0D6; display: flex; align-items: center; gap: 5px; }
-#saa-head .saa-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--saa-tan); display: inline-block; }
+#saa-head .saa-status { font-size: 11px; color: #E5E5E5; display: flex; align-items: center; gap: 5px; }
+#saa-head .saa-status i { width: 7px; height: 7px; border-radius:0; background: var(--saa-accent); display: inline-block; }
 #saa-head .saa-voice {
-  background: #1C1B1A; color: #fff; border: 1px solid #fff;
-  border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  background: #000000; color: #FFFFFF; border: 1px solid #FFFFFF;
+  border-radius:0; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
-#saa-head .saa-voice:hover { background: var(--saa-tan); color: #1C1B1A; border-color: var(--saa-tan); }
-#saa-close { background: none; border: 0; color: #fff; font-size: 15px; cursor: pointer; padding: 4px; }
+#saa-head .saa-voice:hover { background: var(--saa-accent); color: #000000; border-color: var(--saa-accent); }
+#saa-close { background: none; border: 0; color: #FFFFFF; font-size: 15px; cursor: pointer; padding: 4px; }
 #saa-lang { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--saa-line); background: #FFFFFF; }
-.saa-lang-btn { border: 1px solid #D8D0C4; background: #FFFFFF; color: #1C1B1A; border-radius: 999px; padding: 4px 11px; font-size: 12px; cursor: pointer; }
-.saa-lang-btn:hover { border-color: #1C1B1A; }
-.saa-lang-btn.active { background: #1C1B1A; color: #fff; border-color: #1C1B1A; }
+.saa-lang-btn { border: 1px solid #000000; background: #FFFFFF; color: #000000; border-radius:0; padding: 4px 11px; font-size: 12px; cursor: pointer; }
+.saa-lang-btn:hover { border-color: #000000; }
+.saa-lang-btn.active { background: #000000; color: #FFFFFF; border-color: #000000; }
 #saa-msgs { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; }
-.saa-msg { max-width: 88%; padding: 10px 13px; border-radius: 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-.saa-user { align-self: flex-end; background: #1C1B1A; color: #fff; border-bottom-right-radius: 3px; }
-.saa-bot { align-self: flex-start; background: #F1ECE6; color: #1C1B1A; border-bottom-left-radius: 3px; }
+.saa-msg { max-width: 88%; padding: 10px 13px; border-radius:0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.saa-user { align-self: flex-end; background: #000000; color: #FFFFFF; border-bottom-right-radius:0; }
+.saa-bot { align-self: flex-start; background: #F5F5F5; color: #000000; border-bottom-left-radius:0; }
 .saa-typing { color: var(--saa-muted); }
 .saa-typing::after { content: " …"; animation: saa-blink 1.2s infinite; }
 @keyframes saa-blink { 50% { opacity: .25; } }
 /* Suggested questions shown when the chat opens */
 .saa-suggest-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--saa-muted); margin: 6px 2px 0; }
 .saa-suggest {
-  align-self: flex-start; text-align: left; background: #FFFFFF; border: 1px solid #D8D0C4;
-  color: #1C1B1A; border-radius: 999px; padding: 7px 13px; font-size: 13px; cursor: pointer; max-width: 92%;
+  align-self: flex-start; text-align: left; background: #FFFFFF; border: 1px solid #000000;
+  color: #000000; border-radius:0; padding: 7px 13px; font-size: 13px; cursor: pointer; max-width: 92%;
 }
-.saa-suggest:hover { border-color: var(--saa-tan); background: #F1ECE6; }
+.saa-suggest:hover { border-color: var(--saa-accent); background: #F5F5F5; }
 /* Product cards inline in agent answers — SoleKart card order: name, meta, price, rating */
 .saa-card {
   align-self: flex-start; display: flex; gap: 12px; background: #FFFFFF;
-  border: 1px solid var(--saa-line); border-radius: 12px; padding: 10px; width: 94%;
+  border: 1px solid var(--saa-line); border-radius:0; padding: 10px; width: 94%;
   cursor: pointer; font-size: 13px;
 }
-.saa-card:hover { border-color: #1C1B1A; }
-.saa-card img { width: 64px; height: 80px; object-fit: cover; flex: none; background: #F1ECE6; border-radius: 8px; }
+.saa-card:hover { border-color: #000000; }
+.saa-card img { width: 64px; height: 80px; object-fit: cover; flex: none; background: #F5F5F5; border-radius:0; }
 .saa-card .saa-card-body { min-width: 0; flex: 1; }
 .saa-card .saa-card-name { font-weight: 600; font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .saa-card .saa-card-meta { color: var(--saa-muted); font-size: 12px; display: block; margin-top: 1px; }
 .saa-card .saa-card-price { font-weight: 700; font-size: 13px; }
 .saa-card .saa-card-mrp { color: var(--saa-muted); text-decoration: line-through; font-weight: 400; font-size: 12px; }
-.saa-card .saa-card-off { color: #1C1B1A; background: var(--saa-tan); font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 999px; }
-.saa-card .saa-card-rating { color: #1C1B1A; font-size: 12px; font-weight: 600; }
+.saa-card .saa-card-off { color: #000000; background: var(--saa-accent); font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius:0; }
+.saa-card .saa-card-rating { color: #000000; font-size: 12px; font-weight: 600; }
 .saa-card .saa-card-view { color: var(--saa-muted); font-size: 12px; text-decoration: underline; margin-left: 6px; }
 .saa-card .saa-card-add {
-  margin-top: 8px; background: #1C1B1A; color: #fff; border: 1px solid #1C1B1A; border-radius: 999px;
+  margin-top: 8px; background: #000000; color: #FFFFFF; border: 1px solid #000000; border-radius:0;
   padding: 7px 14px; font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; cursor: pointer; display: inline-block;
 }
-.saa-card .saa-card-add:hover { background: #38332E; }
+.saa-card .saa-card-add:hover { background: #000000; }
 #saa-send:disabled { opacity: .4; cursor: not-allowed; }
 #saa-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 12px; border-top: 1px solid var(--saa-line); background: #FFFFFF; }
-.saa-quick-btn { border: 1px solid #D8D0C4; background: #FFFFFF; color: #1C1B1A; border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer; }
-.saa-quick-btn:hover { border-color: #1C1B1A; }
+.saa-quick-btn { border: 1px solid #000000; background: #FFFFFF; color: #000000; border-radius:0; padding: 5px 11px; font-size: 12px; cursor: pointer; }
+.saa-quick-btn:hover { border-color: #000000; }
 #saa-input-row { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--saa-line); background: #FFFFFF; }
-#saa-input { flex: 1; border: 1px solid #D8D0C4; border-radius: 999px; padding: 10px 15px; font-size: 14px; outline: none; min-width: 0; color: #1C1B1A; background: #FFFFFF; }
-#saa-input:focus { border-color: #1C1B1A; }
-#saa-send { background: #1C1B1A; color: #fff; border: 1px solid #1C1B1A; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
-#saa-send:hover { background: #38332E; }
+#saa-input { flex: 1; border: 1px solid #000000; border-radius:0; padding: 10px 15px; font-size: 14px; outline: none; min-width: 0; color: #000000; background: #FFFFFF; }
+#saa-input:focus { border-color: #000000; }
+#saa-send { background: #000000; color: #FFFFFF; border: 1px solid #000000; border-radius:0; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+#saa-send:hover { background: #000000; }
 .saa-footnote { font-size: 11px; color: var(--saa-muted); text-align: center; padding: 0 12px 10px; background: #FFFFFF; }
 
 @media (max-width: 480px) {
   #saa-btn {
-  border-color: var(--saa-tan); right: 12px; bottom: 12px; padding: 11px 17px; }
+  border-color: var(--saa-accent); right: 12px; bottom: 12px; padding: 11px 17px; }
   #saa-panel { right: 8px; bottom: 68px; width: calc(100vw - 16px); height: calc(100vh - 84px); max-height: none; }
 }
+
+/* ===== BRUTALISM OVERRIDE (17 Dec 2026) — minimum colors =====
+   Black #000000, white #FFFFFF, greys #F5F5F5/#E5E5E5/#737373 ONLY. */
+:root{--saa-ink:#000000;--saa-muted:#737373;--saa-line:#000000;--saa-accent:#000000;--saa-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+#saa-btn{background:#000000;color:#FFFFFF;border:3px solid #000000;box-shadow:5px 5px 0 #737373;font-family:var(--saa-mono);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+#saa-btn:hover{background:#FFFFFF;color:#000000;box-shadow:2px 2px 0 #000000}
+#saa-btn .saa-dot{background:#FFFFFF;width:9px;height:9px}
+#saa-panel{background:#FFFFFF;border:3px solid #000000;box-shadow:8px 8px 0 #000000;color:#000000}
+#saa-head{background:#000000;color:#FFFFFF;border-bottom:3px solid #000000;border-top:0}
+#saa-head .saa-avatar{background:#FFFFFF;color:#000000;border:2px solid #FFFFFF;font-family:var(--saa-mono)}
+#saa-head strong{text-transform:uppercase;letter-spacing:.5px}
+#saa-head .saa-status{color:#E5E5E5;font-family:var(--saa-mono)}
+#saa-head .saa-status i{background:#FFFFFF;width:8px;height:8px}
+#saa-head .saa-voice{background:#000000;color:#FFFFFF;border:2px solid #FFFFFF;font-family:var(--saa-mono);font-weight:700;text-transform:uppercase}
+#saa-head .saa-voice:hover{background:#FFFFFF;color:#000000;border-color:#FFFFFF}
+#saa-close{border:2px solid #FFFFFF;color:#FFFFFF;font-weight:700}
+#saa-close:hover{background:#FFFFFF;color:#000000}
+#saa-lang{border-bottom:3px solid #000000;background:#F5F5F5}
+.saa-lang-btn{border:2px solid #000000;background:#FFFFFF;color:#000000;font-family:var(--saa-mono);font-weight:700}
+.saa-lang-btn:hover{background:#E5E5E5}
+.saa-lang-btn.active{background:#000000;color:#FFFFFF}
+#saa-msgs{background:#FFFFFF}
+.saa-msg{border:2px solid #000000}
+.saa-user{background:#000000;color:#FFFFFF}
+.saa-bot{background:#F5F5F5;color:#000000}
+.saa-suggest-label{font-family:var(--saa-mono);color:#737373}
+.saa-suggest{border:2px solid #000000;background:#FFFFFF;color:#000000;font-family:var(--saa-mono);box-shadow:3px 3px 0 #000000}
+.saa-suggest:hover{background:#000000;color:#FFFFFF}
+.saa-card{border:3px solid #000000;background:#FFFFFF;box-shadow:4px 4px 0 #000000;cursor:pointer}
+.saa-card:hover{background:#F5F5F5}
+.saa-card img{border:2px solid #000000;background:#F5F5F5}
+.saa-card .saa-card-name{font-weight:700;text-transform:uppercase}
+.saa-card .saa-card-meta{color:#737373;font-family:var(--saa-mono)}
+.saa-card .saa-card-price{font-family:var(--saa-mono);font-weight:700}
+.saa-card .saa-card-mrp{color:#737373;font-family:var(--saa-mono)}
+.saa-card .saa-card-off{background:#000000;color:#FFFFFF;font-family:var(--saa-mono)}
+.saa-card .saa-card-rating{font-family:var(--saa-mono);color:#000000}
+.saa-card .saa-card-view{color:#000000;font-family:var(--saa-mono);font-weight:700;text-transform:uppercase;text-decoration:underline}
+.saa-card .saa-card-add{background:#000000;color:#FFFFFF;border:2px solid #000000;font-family:var(--saa-mono)}
+.saa-card .saa-card-add:hover{background:#FFFFFF;color:#000000}
+#saa-quick{border-top:3px solid #000000;background:#F5F5F5}
+.saa-quick-btn{border:2px solid #000000;background:#FFFFFF;color:#000000;font-family:var(--saa-mono);font-weight:700}
+.saa-quick-btn:hover{background:#000000;color:#FFFFFF}
+#saa-input-row{border-top:3px solid #000000;background:#FFFFFF}
+#saa-input{border:3px solid #000000;background:#FFFFFF;color:#000000;font-family:var(--saa-mono)}
+#saa-input:focus{background:#F5F5F5;outline:3px solid #000000;outline-offset:0}
+#saa-send{background:#000000;color:#FFFFFF;border:3px solid #000000;font-family:var(--saa-mono);font-weight:700;text-transform:uppercase;box-shadow:3px 3px 0 #737373}
+#saa-send:hover{background:#FFFFFF;color:#000000}
+.saa-footnote{color:#737373;font-family:var(--saa-mono)}

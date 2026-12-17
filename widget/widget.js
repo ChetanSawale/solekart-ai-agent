@@ -7,7 +7,7 @@
  * data-api = base URL of the server (defaults to the same origin).
  * It talks to POST /api/chat and renders product cards from productDetails.
  *
- * SoleKart styling lives in widget.css (minimalist ivory/charcoal/tan);
+ * SoleKart styling lives in widget.css (brutalist black/white/grey);
  * opening the chat shows suggested questions,
  * and every agent answer can carry inline product cards (price + MRP +
  * discount + rating).

@@ -356,3 +356,46 @@ code-audited + syntax/ID/API-checked only. Human click test:
 home → Shop → Running → product → Add without size (must block) →
 pick size → bag → checkout (log in) → place order → Track ID →
 wishlist heart → wishlist page → footer links → chat Ask AI.
+
+## Part 8 — Brutalism + click-to-complete-view (17 Dec 2026)
+
+Scope: `widget/demo-store.html`, `widget/widget.css`, `widget/widget.js`
+only (+ docs). Server/agent/auth/package untouched. Not committed/pushed
+(parent verifies + pushes). No `.env`, no key values.
+
+| Check | Result |
+|---|---|
+| Palette grep over `widget/` | Only `#000000` (343), `#FFFFFF` (160), `#F5F5F5` (37), `#737373` (36), `#E5E5E5` (24) PASS |
+| Accent words (tan/ivory/charcoal/lime/teal/navy/amber/cobalt/stone/gradient, word-boundary) | 0 in `widget/` PASS |
+| `border-radius` non-zero | 0 occurrences PASS |
+| rgba remaining | Black overlays only (modal/filters); soft shadows replaced with hard offsets PASS |
+| `node --check widget/widget.js` + extracted inline script | PASS |
+| IDs / refs | 120 IDs, 0 duplicates, 110 ID refs, 0 missing PASS |
+| Dead `href="#"` | 0 PASS |
+| Server port 3131 `GET /api/health` | `{"ok":true,"products":60,"orders":5,"llm":"rule-based","geminiConfigured":false}` PASS |
+| `GET /` / `/widget.css` / `/widget.js` | 200 (110,957 B) / 200 / 200; served home contains BRUTALISM OVERRIDE and only the 5 hexes PASS |
+| `GET /api/products` | 60 PASS |
+| `GET /api/products/S001` | Nike Air Zoom Runner, ₹7,995/MRP ₹10,995, ★4.6 (2,314), sizes UK 6–11, description, material/sole/best-for/colour, stock 48, delivery 2 days PASS |
+| `POST /api/chat` recommend running under 5000 | intent recommend, rule-based picks PASS |
+| `GET /api/orders/ORD1002` | Order returned PASS |
+| `.env` / keys | No `.env` file PASS |
+| Server log | Clean; test server stopped PASS |
+
+### Click-to-complete-view check (explicit)
+
+| Click target | Expected | Evidence |
+|---|---|---|
+| Shoe image / name / brand / price / rating / card body | Opens complete `#/product/<id>` page | Card `d.onclick = navigate('#/product/' + p.id)`; cursor pointer on card/img/name/brand/price/rating/size-hint PASS (code-audited) |
+| Invisible Quick View bar over image bottom | Must NOT intercept image click | Was `opacity:0` but clickable — FIXED: `pointer-events:none`, `auto` only on card hover/focus-within; mobile `display:none` PASS |
+| Discount badge | Must not block click | `pointer-events:none` PASS |
+| Wishlist heart / Ask AI / Add to Bag / Quick View | Own action only, no hijack | All four `e.stopPropagation()` (5 stopPropagation incl. agent-card Add) PASS |
+| Keyboard on card | Enter/Space opens product page | `role=link`, `tabindex=0`, `onkeydown` handler PASS |
+| Agent chat card / Add | Opens product page, chat closes first | `widget.js` card + Add handlers, Add stopPropagation PASS |
+| Complete product page contents | Large image, brand, full name, price/MRP/discount, rating/reviews, Description, fit note, required size, qty, Add, wishlist, Ask AI, Specifications, Delivery & returns, Back | All present in `renderProduct` (Description/Specifications/Delivery blocks added this pass); S001 API fields verified above PASS |
+
+Not click-verified (no browser available in this task): actual mouse/
+touch clicks, hover Quick View reveal, grid-line rendering, mobile
+layout, shake animation — code-audited + syntax/ID/API-checked only.
+Human click test: shop → click shoe image (complete page must open) →
+click name → Back → heart (stays, saves) → Ask AI (chat opens) →
+Add to Bag (product page, size required) → pick size → bag → checkout.

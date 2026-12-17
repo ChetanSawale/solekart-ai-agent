@@ -319,3 +319,56 @@ View/filters/chat. Server/agent/auth/package untouched.
 Verification in TEST_LOG.md Part 7. Honest limit: no browser
 click-through was available — routing and every option were
 code-audited + syntax/ID/API-checked, not clicked in a browser.
+
+## 9. Brutalism, minimum colors (17 Dec 2026)
+
+User direction, overriding the ivory/charcoal/tan pick: "no go for a
+brutalism design / with minimum colors", plus "when i click on the
+shoe why does it not show complete view of the shoe".
+
+Palette — black, white, grey ONLY, verified by grep over `widget/`:
+`#000000`, `#FFFFFF`, `#F5F5F5`, `#E5E5E5`, `#737373`. Zero tan,
+ivory, charcoal warm tones, lime, teal, navy, amber or cobalt; no
+gradients; remaining rgba is black overlay only (modal/filters).
+Discount/savings = black tag, white monospace text. Error/size
+warnings are black-on-grey, not red.
+
+Form: 2–3px solid black borders on header, cards, buttons, inputs,
+filters, page cards, chat; `border-radius:0` everywhere (grep-verified,
+including inline JS strings); hard offset shadows (`4px 4px 0`,
+`6px 6px 0`, `8px 8px 0`, `10px 10px 0` black/grey), no soft shadows.
+Bold uppercase headlines (hero clamp 44–76px, black highlight block),
+monospace labels/prices/nav/tags, underlined links, hover/active =
+black/white inversion with shadow shift, never a color change.
+
+Surfaces: white header, thick bottom border, SOLEKART uppercase
+wordmark, uppercase mono nav (active = black block), bordered mono
+search, black AI HELP button. Hero bordered block, mono example chips
+with hard shadows, black CTA + white outlined CTA, image in 3px black
+frame with 10px hard shadow. Product grid: bordered card boxes
+sharing grid lines (gap 0, -3px margin collapse), image with
+border-bottom, mono brand, uppercase bold name, mono price + struck
+MRP + black discount tag, mono rating, size hint, underlined mono
+Ask AI link, full-width black ADD TO BAG bar flush at card bottom,
+wishlist heart in bordered square, Quick View black bar on hover.
+Filters/sort, all pages (home/shop/category/product/wishlist/bag/
+checkout/track/login), chat widget and footer (black background,
+white text) use the same system.
+
+Click-to-complete-view fix: the invisible Quick View bar
+(`opacity:0`) still intercepted clicks over the bottom of the shoe
+image, opening Quick View instead of the complete product page.
+It is now `pointer-events:none` until card hover/focus. Whole card
+(image, name, brand, price, rating, body) opens `#/product/<id>`;
+card is keyboard-focusable (`role=link`, Enter/Space); wishlist
+heart / Ask AI / Add to Bag / Quick View all `stopPropagation`.
+Product page now explicitly shows large image, brand/category/gender,
+full name, rating/reviews, price/MRP/discount, Description heading +
+full description, fit note, required size selector, qty, Add to Bag,
+Ask AI, wishlist save, Specifications table (brand, category, for,
+material, sole, best for, colour, sizes), Delivery & returns block
+(stock, delivery days, free-delivery threshold, returns, exchange,
+payment), Back to shop.
+
+Behaviour/routes preserved exactly. Verification in TEST_LOG.md
+Part 8. Honest limit: no browser click-through in this task.
