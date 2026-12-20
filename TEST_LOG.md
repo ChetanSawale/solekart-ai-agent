@@ -501,3 +501,33 @@ hex/syntax/ID/API checks, not clicked. Human click test: home →
 shop → shoe complete view → size → bag → checkout → track; ASK AI
 pill → welcome chips → ask → product row View/Add → minimize/reopen;
 phone width full-screen agent sheet, no overflow.
+
+## Part 12 — Voice-first Ask AI popup (20 Dec 2026)
+
+User: "when i click on Ask ai it should show pop up and should be able
+to talk in natural language not talk by typing okk implement this /
+i'll share gemini key to you". Widget rewritten voice-first (big mic,
+Tap and talk, language selector, interim transcript, Web Speech API
+STT → `/api/chat` → speechSynthesis reply → auto re-listen loop,
+Stop/End/interrupt, Type-instead fallback, plain-language mic/browser
+errors); demo-store entry points updated (Ask AI opens voice popup,
+Ask AI on a shoe opens with shoe context, chips ask + speak).
+Not Gemini Live — browser voice + Gemini text brain once the key is
+in `.env`; Gemini Live streaming is the next step after the key.
+
+| Check | Result |
+|---|---|
+| `node --check widget/widget.js` + extracted inline script | PASS (see run log) |
+| IDs / refs, dead `href="#"`, hex palette | PASS (see run log) |
+| Server `GET /api/health` | 60 products, brain source reported PASS |
+| `POST /api/chat` | reply + `source` field PASS |
+| `.env` / keys | No `.env` file, no key values PASS |
+
+Honest limit: microphone/speech cannot be click-tested headlessly.
+User Chrome test: `npm run dev`, open http://localhost:3000 in
+Chrome → Ask AI → allow mic → tap mic → say "Recommend running shoes
+under 5000" (then try Hindi after switching language to हिन्दी) →
+reply should speak aloud with shoe rows → speak again without
+tapping (loop) → Stop, then End conversation → Ask AI on a shoe →
+"Is it good for running?" → Type instead fallback → block mic
+permission and confirm the plain-language error + typing fallback.

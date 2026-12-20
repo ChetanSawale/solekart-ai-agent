@@ -866,9 +866,19 @@ function handleRoute() {
 window.addEventListener('hashchange', handleRoute);
 
 /* ---------- agent entry points (the agent is the hero) ---------- */
-function askAgent(q) {
-  if (window.SoleKartAgent) window.SoleKartAgent.ask(q);
-  else toast('The AI agent is loading — please try again in a second.');
+/* Voice-first: Ask AI opens the popup ready to talk. A question passed
+ * here (hero chip, footer link, track) is asked and the reply spoken;
+ * opts.context (Ask AI on a shoe) opens voice mode about that shoe so
+ * the user just talks. No question = open the mic popup. */
+function askAgent(q, opts) {
+  if (!window.SoleKartAgent) { toast('The AI agent is loading — please try again in a second.'); return; }
+  if (opts && opts.context && window.SoleKartAgent.openWithContext) {
+    window.SoleKartAgent.openWithContext(opts.context, opts.label);
+  } else if (q) {
+    window.SoleKartAgent.ask(q, { speak: true });
+  } else {
+    window.SoleKartAgent.open();
+  }
 }
 /* The chat panel floats above modals/drawers (z-index), so anything that
  * opens a modal or drawer must close the panel first — otherwise the panel
@@ -877,12 +887,13 @@ function closeAgentPanel() {
   if (window.SoleKartAgent && window.SoleKartAgent.close) window.SoleKartAgent.close();
 }
 function showVoiceInfo() {
-  if (window.SoleKartAgent && window.SoleKartAgent.voice) window.SoleKartAgent.voice();
+  // Voice is the popup itself now: open it ready to talk.
+  if (window.SoleKartAgent && window.SoleKartAgent.open) window.SoleKartAgent.open();
   else askAgent('Talk to human');
 }
-document.getElementById('ask-ai-btn').onclick = function () { askAgent('Hello! What can you help me with?'); };
-document.getElementById('hero-ask-ai').onclick = function () { askAgent('Recommend shoes for running under ₹5000'); };
-document.getElementById('strip-ask-ai').onclick = function () { askAgent('Help me find the right shoes for me'); };
+document.getElementById('ask-ai-btn').onclick = function () { askAgent(); };
+document.getElementById('hero-ask-ai').onclick = function () { askAgent(); };
+document.getElementById('strip-ask-ai').onclick = function () { askAgent(); };
 document.querySelectorAll('.hero-chip').forEach(function (chip) { chip.onclick = function () { askAgent(chip.dataset.q); }; });
 document.getElementById('voice-ask-btn').onclick = showVoiceInfo;
 document.getElementById('hero-shop-btn').onclick = function () { navigate('#/shop'); };
@@ -894,7 +905,7 @@ document.getElementById('track-ai-btn').onclick = function () {
   var id = document.getElementById('order-id').value.trim().toUpperCase();
   askAgent(id ? ('Track my order ' + id) : 'Track my order ORD1002');
 };
-document.getElementById('foot-agent').onclick = function (e) { e.preventDefault(); askAgent('Hello! What can you help me with?'); };
+document.getElementById('foot-agent').onclick = function (e) { e.preventDefault(); askAgent(); };
 document.getElementById('foot-track').onclick = function (e) { e.preventDefault(); navigate('#/track'); };
 document.getElementById('foot-returns').onclick = function (e) { e.preventDefault(); askAgent('What is the return policy for shoes?'); };
 document.getElementById('foot-size').onclick = function (e) { e.preventDefault(); askAgent('What size should I take for running shoes?'); };
@@ -1101,7 +1112,7 @@ function loadProducts() {
         // a UK size (required) before anything goes in the bag.
         d.querySelector('.quick-add').onclick = function (e) { e.stopPropagation(); openProduct(p.id, { quick: true }); };
         d.querySelector('.add-btn').onclick = function (e) { e.stopPropagation(); openProduct(p.id); };
-        d.querySelector('.ask-ai-link').onclick = function (e) { e.stopPropagation(); askAgent('Tell me about the ' + p.name + ' — is it right for me?'); };
+        d.querySelector('.ask-ai-link').onclick = function (e) { e.stopPropagation(); askAgent(null, { context: 'About the ' + p.name + ':', label: p.name }); };
         // Complete view: clicking ANYWHERE else on the card — image, name,
         // brand, price, rating — opens the full product page. The wishlist
         // heart / Ask AI / Add / Quick View buttons above stopPropagation
@@ -1180,8 +1191,8 @@ function renderProduct(id, box, isPage) {
     };
     box.querySelector('#pm-qty-minus').onclick = function () { if (modalQty > 1) { modalQty--; box.querySelector('#pm-qty').textContent = modalQty; } };
     box.querySelector('#pm-qty-plus').onclick = function () { if (modalQty < p.stock) { modalQty++; box.querySelector('#pm-qty').textContent = modalQty; } };
-    box.querySelector('#pm-size-guide').onclick = function () { closeModal('product-modal'); askAgent('What size should I take for ' + p.name + '?'); };
-    box.querySelector('#pm-ask').onclick = function () { closeModal('product-modal'); askAgent('Tell me about the ' + p.name); };
+    box.querySelector('#pm-size-guide').onclick = function () { closeModal('product-modal'); askAgent(null, { context: 'About sizing for the ' + p.name + ':', label: p.name + ' — sizing' }); };
+    box.querySelector('#pm-ask').onclick = function () { closeModal('product-modal'); askAgent(null, { context: 'About the ' + p.name + ':', label: p.name }); };
     box.querySelector('#pm-wish').onclick = function () { toggleWishlist(p.id); this.textContent = wishlist.indexOf(p.id) !== -1 ? '♥ Saved' : '♡ Save to wishlist'; };
     box.querySelector('#pm-close').onclick = function () { if (isPage) navigate('#/shop/' + p.category); else closeModal('product-modal'); };
     box.querySelector('#pm-x').onclick = function () { if (isPage) navigate('#/shop/' + p.category); else closeModal('product-modal'); };

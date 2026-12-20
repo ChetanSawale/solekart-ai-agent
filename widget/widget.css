@@ -229,3 +229,80 @@
   .saa-welcome { padding: 20px; }
   .saa-welcome h2 { font-size: 24px; }
 }
+
+/* --- Voice stage: popup opens here, big mic, tap and talk --- */
+.saa-hidden { display: none !important; }
+#saa-voice {
+  flex: none; background: #FFFFFF; border-bottom: 1px solid var(--saa-line);
+  padding: 24px 20px 18px; display: flex; flex-direction: column;
+  align-items: center; text-align: center; gap: 10px;
+}
+#saa-voice.compact { padding: 14px 20px 12px; }
+#saa-voice-context {
+  font-size: 12.5px; font-weight: 600; color: #333333;
+  background: var(--saa-soft); border: 1px solid var(--saa-line);
+  border-radius: 999px; padding: 6px 14px; max-width: 100%;
+}
+#saa-mic {
+  position: relative; width: 88px; height: 88px; flex: none;
+  border-radius: 50%; border: 1px solid #111111;
+  background: #111111; color: #FFFFFF; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 16px 40px rgba(0,0,0,.18);
+  transition: width .2s ease, height .2s ease, background .2s ease;
+}
+#saa-voice.compact #saa-mic { width: 60px; height: 60px; }
+#saa-mic:hover { background: #333333; }
+#saa-mic:focus-visible { outline: 2px solid var(--saa-accent); outline-offset: 3px; }
+#saa-mic .saa-mic-ring {
+  position: absolute; inset: -1px; border-radius: 50%;
+  border: 2px solid var(--saa-accent); opacity: 0; pointer-events: none;
+}
+#saa-mic.listening { background: var(--saa-accent); border-color: var(--saa-accent); }
+#saa-mic.listening .saa-mic-ring { animation: saa-pulse 1.4s ease-out infinite; }
+#saa-mic.speaking .saa-mic-ring { opacity: .55; animation: saa-pulse 1.8s ease-out infinite; }
+@keyframes saa-pulse {
+  0% { transform: scale(1); opacity: .7; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+#saa-voice-prompt { font-size: 17px; font-weight: 700; color: #111111; }
+#saa-voice.compact #saa-voice-prompt { font-size: 14.5px; }
+#saa-transcript {
+  min-height: 22px; max-width: 100%; font-size: 15px; line-height: 1.45;
+  color: #333333; word-break: break-word;
+}
+#saa-transcript:empty { min-height: 0; }
+#saa-voice-error {
+  font-size: 13px; line-height: 1.5; color: #111111;
+  background: var(--saa-soft); border: 1px solid var(--saa-line);
+  border-radius: 14px; padding: 10px 14px; max-width: 100%;
+}
+#saa-voice-controls {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  align-items: center; margin-top: 2px;
+}
+.saa-voice-lang-label {
+  font-size: 12.5px; font-weight: 600; color: var(--saa-muted);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+#saa-voice-lang {
+  font-family: var(--saa-sans); font-size: 13px; font-weight: 600;
+  color: #111111; background: #FFFFFF; border: 1px solid var(--saa-line);
+  border-radius: 999px; padding: 8px 12px; cursor: pointer; outline: none;
+}
+#saa-voice-lang:focus { border-color: #111111; }
+#saa-stop, #saa-end, #saa-type-toggle {
+  font-family: var(--saa-sans); font-size: 12.5px; font-weight: 600;
+  border-radius: 999px; padding: 9px 16px; cursor: pointer;
+  background: #FFFFFF; color: #111111; border: 1px solid var(--saa-line);
+}
+#saa-stop { background: #111111; color: #FFFFFF; border-color: #111111; }
+#saa-stop:hover { background: #333333; }
+#saa-end:hover, #saa-type-toggle:hover { background: var(--saa-soft); }
+#saa-stop:focus-visible, #saa-end:focus-visible, #saa-type-toggle:focus-visible,
+#saa-voice-lang:focus-visible { outline: 2px solid var(--saa-accent); outline-offset: 2px; }
+@media (max-width: 640px) {
+  #saa-voice { padding: 20px 16px 16px; }
+  #saa-mic { width: 80px; height: 80px; }
+  #saa-voice.compact #saa-mic { width: 56px; height: 56px; }
+}

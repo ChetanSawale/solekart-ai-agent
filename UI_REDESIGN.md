@@ -492,3 +492,46 @@ Minimize keeps the conversation. Routes/behaviour untouched:
 multi-page, shoe click complete product view, filters/search/sort/
 chips, size-required, bag/checkout/track/wishlist/login OTP, agent
 Ask AI/language/voice/product rows/minimize/Esc, Back, mobile.
+
+## §13 Voice-first Ask AI popup (20 Dec 2026)
+
+User: "when i click on Ask ai it should show pop up and should be able
+to talk in natural language not talk by typing okk implement this /
+i'll share gemini key to you".
+
+Ask AI now opens the popup in VOICE mode first, not typing: big mic
+button centre, "Tap and talk" prompt, language selector (English,
+हिन्दी, मराठी, தமிழ், বাংলা, తెలుగు, Español), live listening pulse
+ring, interim transcript shown as the user speaks. Speech-to-text is
+the browser Web Speech API (`SpeechRecognition` /
+`webkitSpeechRecognition`, lang en-IN / hi-IN / mr-IN / ta-IN / bn-IN /
+te-IN / es-ES from the selected language). The final transcript goes
+to the existing `POST /api/chat` — Gemini text brain when
+`GEMINI_API_KEY` is set in `.env`, grounded rule-based fallback
+otherwise — and the reply is spoken aloud with `speechSynthesis`
+(sentence-chunked, matching-language voice) and shown as text with
+product rows. After the reply finishes, listening restarts
+automatically for a conversation loop; Stop halts mic + speech, the
+mic interrupts speaking, End conversation resets to the welcome
+state. Typing remains only as a small "Type instead" fallback
+composer. Header status honestly shows the brain source from
+`/api/health` / chat `source` (Gemini vs catalog brain, key not in
+yet) without exposing keys.
+
+Entry points: header/hero/strip/footer Ask AI and the voice button
+open the voice popup; Ask AI on a shoe (card + product page) and the
+size guide open it with that shoe as context ("Talking about: …",
+context prepended to the first spoken question on the wire only);
+hero chips, footer question links and Track-with-AI ask immediately
+and speak the reply. Minimize/close/Esc stop mic + speech and keep
+the conversation.
+
+Errors never dead-end: mic permission blocked, no microphone, no
+speech heard, network drop, unsupported browser (Firefox/Safari
+limits) and non-secure page (voice needs HTTPS or localhost) each
+show a plain-language message and reveal the typing fallback.
+
+Honest scope: this is browser voice + Gemini TEXT brain once the key
+is in `.env`. It is NOT Gemini Live natural-voice streaming; that is
+the next step after the key arrives. Minimalist white design and
+tiny orange accent unchanged; all store behaviour preserved.
