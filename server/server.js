@@ -12,6 +12,8 @@
 //   POST /api/auth/signup|login|logout|send-otp|verify-otp, GET /api/auth/me
 //   GET  /api/auth/google, /api/auth/google/callback -> Google sign-in (see routes/auth-google.js)
 //   POST /api/checkout (login required) -> mock order confirmation
+//   GET  /api/employee/orders|orders/:id|stats, PATCH /api/employee/orders/:id/status
+//        (employee role only — seeded employee@solekart.in, see routes/auth.js)
 //   POST /voice, /voice/respond -> Twilio voice webhooks (see routes/twilio-voice.js)
 
 // Load .env if the dotenv package is installed. Guarded on purpose: the
@@ -29,7 +31,7 @@ const { answerQuery, answerQueryLive, loadJson } = require('./lib/agent');
 const { isGeminiConfigured, geminiModel } = require('./lib/gemini');
 const twilioVoice = require('./routes/twilio-voice');
 const authRouter = require('./routes/auth');
-const { requireAuth } = require('./routes/auth');
+const { requireAuth, requireEmployee } = require('./routes/auth');
 const authGoogleRouter = require('./routes/auth-google');
 
 const app = express();
@@ -132,19 +134,104 @@ app.post('/api/checkout', requireAuth, (req, res) => {
   });
   const order = {
     id: orderId,
-    customer: req.user.name,
+    customer: body.name || req.user.name,
+    customerEmail: req.user.email,
+    phone: body.phone || '',
     address: body.address || '',
+    city: body.city || '',
+    pin: body.pin || '',
     payment: body.payment || '',
     items: items.map((it) => it.id),
     itemNames,
+    lineItems: items.map((it) => {
+      const p = products.find((x) => x.id === it.id);
+      return { id: it.id, name: p ? p.name : it.id, size: it.size || '', qty: Number(it.qty) || 1, price: Number(it.price) || (p ? p.price : 0) };
+    }),
+    subtotal, deliveryFee,
     total,
     placedOn: new Date().toISOString().slice(0, 10),
+    placedAt: new Date().toISOString(),
     status: 'Placed',
     tracking: 'Order placed — we will pack it soon.',
   };
   orders.push(order);
   try { fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2)); } catch (e) { console.warn('[checkout] could not save orders.json:', e.message); }
   res.json({ ok: true, orderId, subtotal, deliveryFee, total, items: items.length, message: `Order ${orderId} placed. Thank you, ${req.user.name}! (Demo checkout — no payment was taken.)` });
+});
+
+// Employee orders dashboard API — employee role only (401 logged out,
+// 403 customer). Orders placed at checkout appear here immediately;
+// status changes here are what customer order tracking shows.
+function saveOrders() {
+  try { fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2)); }
+  catch (e) { console.warn('[employee] could not save orders.json:', e.message); }
+}
+function employeeOrderView(o) {
+  const lineItems = Array.isArray(o.lineItems) && o.lineItems.length ? o.lineItems
+    : (o.items || []).map((id, i) => {
+        const p = products.find((x) => x.id === id);
+        return { id, name: (o.itemNames || [])[i] || (p ? p.name : id), size: '', qty: 1, price: p ? p.price : 0 };
+      });
+  return {
+    id: o.id, placedOn: o.placedOn, placedAt: o.placedAt || null,
+    customer: o.customer || '', customerEmail: o.customerEmail || '',
+    phone: o.phone || '', address: o.address || '', city: o.city || '', pin: o.pin || '',
+    payment: o.payment || '', items: lineItems, itemNames: o.itemNames || [],
+    subtotal: o.subtotal != null ? o.subtotal : null,
+    deliveryFee: o.deliveryFee != null ? o.deliveryFee : null,
+    total: o.total, status: o.status, tracking: o.tracking || '',
+  };
+}
+const ORDER_FLOW = ['Placed', 'Packed', 'Shipped', 'Delivered'];
+const STATUS_TRACKING = {
+  Placed: 'Order placed — we will pack it soon.',
+  Packed: 'Packed — will ship today.',
+  Shipped: 'Shipped — in transit to you.',
+  Delivered: 'Delivered. Thank you for shopping with SoleKart!',
+  Cancelled: 'Order cancelled. Any payment will be refunded.',
+};
+app.get('/api/employee/orders', requireEmployee, (req, res) => {
+  const sorted = [...orders].sort((a, b) =>
+    String(b.placedAt || b.placedOn).localeCompare(String(a.placedAt || a.placedOn)));
+  res.json({ orders: sorted.map(employeeOrderView) });
+});
+app.get('/api/employee/orders/:id', requireEmployee, (req, res) => {
+  const o = orders.find((x) => x.id.toLowerCase() === req.params.id.toLowerCase());
+  if (!o) return res.status(404).json({ error: 'Order not found.' });
+  res.json({ order: employeeOrderView(o) });
+});
+app.patch('/api/employee/orders/:id/status', requireEmployee, (req, res) => {
+  const o = orders.find((x) => x.id.toLowerCase() === req.params.id.toLowerCase());
+  if (!o) return res.status(404).json({ error: 'Order not found.' });
+  const next = (req.body && req.body.status) || '';
+  if (![...ORDER_FLOW, 'Cancelled'].includes(next)) {
+    return res.status(400).json({ error: `Status must be one of: ${[...ORDER_FLOW, 'Cancelled'].join(', ')}.` });
+  }
+  const cur = o.status;
+  const allowed = next === 'Cancelled'
+    ? ['Placed', 'Packed', 'Shipped'].includes(cur)
+    : (ORDER_FLOW.indexOf(next) === ORDER_FLOW.indexOf(cur) + 1)
+      || (cur === 'Out for delivery' && next === 'Delivered');
+  if (!allowed) {
+    return res.status(409).json({ error: `Cannot move order from "${cur}" to "${next}". Flow: Placed -> Packed -> Shipped -> Delivered (or Cancelled before delivery).` });
+  }
+  o.status = next;
+  o.tracking = STATUS_TRACKING[next];
+  if (next === 'Delivered') o.deliveredOn = new Date().toISOString().slice(0, 10);
+  saveOrders();
+  res.json({ ok: true, order: employeeOrderView(o) });
+});
+app.get('/api/employee/stats', requireEmployee, (req, res) => {
+  const byStatus = {};
+  let revenue = 0;
+  const today = new Date().toISOString().slice(0, 10);
+  let todaysOrders = 0;
+  for (const o of orders) {
+    byStatus[o.status] = (byStatus[o.status] || 0) + 1;
+    if (o.status !== 'Cancelled') revenue += Number(o.total) || 0;
+    if (o.placedOn === today) todaysOrders += 1;
+  }
+  res.json({ totalOrders: orders.length, revenue, byStatus, todaysOrders });
 });
 
 // Twilio voice webhooks — no credentials needed to run; Twilio calls these URLs.

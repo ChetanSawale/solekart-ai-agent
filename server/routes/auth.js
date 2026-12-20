@@ -47,10 +47,27 @@ function saveUsers(users) {
   fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
 }
 function publicUser(u) {
-  return { id: u.id, name: u.name, email: u.email, emailVerified: !!u.emailVerified, provider: u.provider || 'local' };
+  return { id: u.id, name: u.name, email: u.email, emailVerified: !!u.emailVerified, provider: u.provider || 'local', role: u.role || 'customer' };
 }
+
+// Seeded employee account (demo): employee@solekart.in / Employee1234.
+// Created on first boot if missing so a fresh clone has an employee login
+// without manual setup. The password is bcrypt-hashed like every other
+// account — change it before any real deployment.
+function ensureEmployeeSeed() {
+  const users = loadUsers();
+  if (users.some((u) => u.email === 'employee@solekart.in')) return;
+  users.push({
+    id: 'E001', name: 'SoleKart Employee', email: 'employee@solekart.in',
+    passwordHash: bcrypt.hashSync('Employee1234', 10),
+    emailVerified: true, provider: 'local', role: 'employee',
+    createdAt: new Date().toISOString(),
+  });
+  try { saveUsers(users); } catch (e) { console.warn('[auth] could not seed employee account:', e.message); }
+}
+ensureEmployeeSeed();
 function issueToken(res, user) {
-  const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+  const token = jwt.sign({ id: user.id, email: user.email, role: user.role || 'customer' }, JWT_SECRET, { expiresIn: '7d' });
   // httpOnly = JavaScript on the page cannot read it (protects against XSS theft).
   res.cookie('token', token, { httpOnly: true, sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 });
   return token;
@@ -92,6 +109,7 @@ router.post('/signup', async (req, res) => {
     passwordHash: await bcrypt.hash(password, 10), // bcrypt, 10 rounds
     emailVerified: false,
     provider: 'local',
+    role: 'customer',
     createdAt: new Date().toISOString(),
   };
   users.push(user);
@@ -160,7 +178,7 @@ router.post('/verify-otp', (req, res) => {
   let user = users.find((u) => u.email === normEmail(email));
   if (!user) {
     // OTP login for a brand-new email: create a passwordless account.
-    user = { id: 'U' + Date.now().toString(36).toUpperCase(), name: normEmail(email).split('@')[0], email: normEmail(email), passwordHash: null, emailVerified: true, provider: 'otp', createdAt: new Date().toISOString() };
+    user = { id: 'U' + Date.now().toString(36).toUpperCase(), name: normEmail(email).split('@')[0], email: normEmail(email), passwordHash: null, emailVerified: true, provider: 'otp', role: 'customer', createdAt: new Date().toISOString() };
     users.push(user);
   } else {
     user.emailVerified = true;
@@ -170,6 +188,19 @@ router.post('/verify-otp', (req, res) => {
   res.json({ user: publicUser(user), token, message: 'Email verified. You are logged in.' });
 });
 
+// Middleware: employee-only routes. Logged out -> 401 (from requireAuth),
+// logged-in customer -> 403. Role is read from the stored user record,
+// never trusted from the token alone.
+function requireEmployee(req, res, next) {
+  requireAuth(req, res, () => {
+    if (!req.user || req.user.role !== 'employee') {
+      return res.status(403).json({ error: 'Employee access only. Log in with an employee account.' });
+    }
+    next();
+  });
+}
+
 module.exports = router;
 module.exports.requireAuth = requireAuth;
+module.exports.requireEmployee = requireEmployee;
 module.exports.publicUser = publicUser;

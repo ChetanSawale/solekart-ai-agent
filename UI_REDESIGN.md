@@ -535,3 +535,28 @@ Honest scope: this is browser voice + Gemini TEXT brain once the key
 is in `.env`. It is NOT Gemini Live natural-voice streaming; that is
 the next step after the key arrives. Minimalist white design and
 tiny orange accent unchanged; all store behaviour preserved.
+
+## 14. Employee login + orders dashboard (20 Dec 2026)
+
+User asked whether buying exists and whether staff can see purchases
+through an employee login. Buying already existed (bag, checkout, order
+ID, tracking, orders persisted server-side); the employee side was added:
+
+- Route `#/employee` (+ discreet footer "Employee login" link). Logged
+  out or customer session shows an employee login form; employee session
+  shows the dashboard. Same minimalist white design, tiny orange accent
+  only on the "Placed" status pill, mobile-usable (stats grid 4→2 cols).
+- Dashboard: stats cards (total orders, revenue, orders today, waiting
+  to pack), search (order ID/customer/phone/shoe), status filter, order
+  cards newest-first with customer name/phone/address/city/PIN, items
+  with size/qty/price, payment, delivery, total; Mark Packed/Shipped/
+  Delivered and Cancel actions; Refresh; employee logout. New orders
+  appear on refresh/revisit.
+- Checkout now sends structured name/phone/address/city/PIN and the
+  server stores line items (id/name/size/qty/price), subtotal and
+  delivery fee, so the dashboard shows full detail. Older seeded orders
+  render with a derived fallback view.
+- Roles: `role` on the user record, in the JWT and in the public user
+  payload; employee APIs check the stored record (401 logged out, 403
+  customer). Seeded demo employee `employee@solekart.in` /
+  `Employee1234`, created on first boot if missing, bcrypt-hashed.

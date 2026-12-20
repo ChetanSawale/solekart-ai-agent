@@ -178,3 +178,25 @@ prices or stock.
 
 See [TEST_LOG.md](TEST_LOG.md) — chat (product / order / return), auth
 (signup, login, OTP, Google-not-configured, checkout gate) run locally.
+
+## Employee login + orders dashboard
+
+Yes — customers can buy (bag → checkout → order ID → tracking), and staff
+can see every order:
+
+- Open **#/employee** (or the "Employee login" footer link).
+- Demo employee account: `employee@solekart.in` / `Employee1234`
+  (seeded automatically on first boot, bcrypt-hashed; change before any
+  real deployment). The customer demo account is unchanged:
+  `demo@shoestore.in` / `Demo1234`.
+- The dashboard shows total orders, revenue, orders today, orders waiting
+  to pack, and every order newest-first with customer name/phone/address,
+  items with size/qty/price, payment and total. Search and status filter
+  included.
+- Advance an order with **Mark Packed → Mark Shipped → Mark Delivered**
+  (or Cancel before delivery). The customer's Track Order page shows the
+  new status immediately.
+- APIs (employee role only; logged out = 401, customer = 403):
+  `GET /api/employee/orders`, `GET /api/employee/orders/:id`,
+  `PATCH /api/employee/orders/:id/status`, `GET /api/employee/stats`.
+  Invalid status values return 400, invalid transitions 409.

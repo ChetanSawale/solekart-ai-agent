@@ -193,6 +193,24 @@
   nav.mainnav button.active{border-bottom-color:var(--accent);border-bottom-width:2px}
   #header-track-btn{font-size:13px;font-weight:600}
   .checkout-card,.wishlist-card{padding:0}
+  /* employee orders dashboard */
+  .emp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  .emp-stat{background:#F7F7F7;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .emp-stat b{display:block;font-size:24px;font-weight:700}
+  .emp-stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  .emp-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .emp-toolbar input,.emp-toolbar select{padding:11px 12px;border:1px solid #111111;border-radius:12px;font-size:14px;color:#111111;background:#FFFFFF}
+  .emp-toolbar input{flex:1;min-width:200px}
+  .emp-order{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;background:#FFFFFF}
+  .emp-order-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .emp-order-head b{font-size:15px}
+  .emp-status{font-size:12px;font-weight:700;border:1px solid #111111;border-radius:999px;padding:4px 11px}
+  .emp-status.placed{border-color:#FF4D00;color:#111111}
+  .emp-meta{font-size:14px;color:var(--ink2);margin-top:8px;line-height:1.55}
+  .emp-items{font-size:14px;margin-top:8px}
+  .emp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .emp-actions select{padding:10px 12px;border:1px solid #111111;border-radius:12px;font-size:14px;background:#FFFFFF;color:#111111}
+  @media (max-width: 900px){ .emp-stats{grid-template-columns:repeat(2,1fr)} }
   .voice-wrap section{border:1px solid var(--line);border-radius:12px;background:#FFFFFF;padding:28px;margin-top:8px}
   #page-bag section,#page-track .track-card section{border:0;padding:0;margin:0}
   /* modals / sheets (Quick View size picker only; main flows are pages) */
@@ -732,6 +750,43 @@
   </div>
 </section>
 
+<section class="page" id="page-employee" aria-label="Employee orders">
+  <div class="page-wrap">
+    <div class="page-card" id="emp-login-card" style="max-width:520px;margin:0 auto;display:none">
+      <h2>Employee login</h2>
+      <p class="muted">For SoleKart staff — see every order customers place and update its status.</p>
+      <div id="emp-login-notice"></div>
+      <form class="auth-form active" id="form-employee-login">
+        <input type="email" id="emp-email" placeholder="Employee email" required value="employee@solekart.in">
+        <input type="password" id="emp-password" placeholder="Password" required>
+        <button class="btn" type="submit">Log in as employee</button>
+        <p class="muted">Demo employee account: employee@solekart.in / Employee1234</p>
+      </form>
+    </div>
+    <div id="emp-dashboard" style="display:none">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Orders dashboard</h2>
+        <div class="row">
+          <button class="btn secondary" id="emp-refresh-btn" type="button">Refresh</button>
+          <button class="btn secondary" id="emp-logout-btn" type="button">Employee log out</button>
+        </div>
+      </div>
+      <p class="muted" id="emp-who"></p>
+      <div id="emp-notice"></div>
+      <div class="emp-stats" id="emp-stats"></div>
+      <div class="emp-toolbar">
+        <input id="emp-search" type="search" placeholder="Search order ID, customer, phone or shoe">
+        <select id="emp-status-filter" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option>Placed</option><option>Packed</option><option>Shipped</option>
+          <option>Out for delivery</option><option>Delivered</option><option>Cancelled</option>
+        </select>
+      </div>
+      <div id="emp-orders"></div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="foot">
     <div>
@@ -742,7 +797,7 @@
     </div>
     <div><h4>Shop</h4><a href="#/shop/Running" data-cat-link="Running">Running</a><a href="#/shop/Sneakers" data-cat-link="Sneakers">Sneakers</a><a href="#/shop/Formal" data-cat-link="Formal">Formal</a><a href="#/shop/Sports" data-cat-link="Sports">Sports</a><a href="#/shop/Sandals" data-cat-link="Sandals">Sandals</a><a href="#/shop/Boots" data-cat-link="Boots">Boots</a></div>
     <div><h4>Help</h4><a href="#/track" id="foot-track">Track order</a><a href="#/home" id="foot-returns">Returns &amp; refunds</a><a href="#/home" id="foot-size">Size guide</a><a href="#/home" id="foot-agent">Talk to the AI agent</a></div>
-    <div><h4>Why SoleKart</h4><a href="#/home" id="foot-why">AI that knows all 60 shoes</a><a href="#/home" id="foot-voice">Voice support (Twilio)</a><a href="#/home" id="foot-lang">7 languages</a></div>
+    <div><h4>Why SoleKart</h4><a href="#/employee" id="foot-employee">Employee login</a><a href="#/home" id="foot-why">AI that knows all 60 shoes</a><a href="#/home" id="foot-voice">Voice support (Twilio)</a><a href="#/home" id="foot-lang">7 languages</a></div>
   </div>
   <div class="foot-bottom">© 2026 SoleKart · Ask SoleKart AI in 7 languages · Free delivery over ₹499 · 7-day returns · COD · UPI · Card</div>
 </footer>
@@ -819,7 +874,7 @@ function navigate(hash) {
 }
 function showPage(name, title) {
   currentRoute = name;
-  ['home','shop','product','wishlist','bag','checkout','track','login'].forEach(function (n) {
+  ['home','shop','product','wishlist','bag','checkout','track','login','employee'].forEach(function (n) {
     var el = document.getElementById('page-' + n);
     if (el) el.classList.toggle('active', n === name);
   });
@@ -856,6 +911,7 @@ function handleRoute() {
     if (parts[1]) { document.getElementById('order-id').value = parts[1].toUpperCase(); doTrack(); }
     return;
   }
+  if (name === 'employee') { showPage('employee', 'Employee orders'); renderEmployee(); return; }
   if (name === 'login') {
     showPage('login', 'Log in');
     switchTab(['signup','otp'].indexOf(parts[1]) !== -1 ? parts[1] : 'login');
@@ -1406,7 +1462,7 @@ document.getElementById('form-checkout').onsubmit = function (e) {
   var items = cart.map(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); return { id: c.id, qty: c.qty, size: c.size || '', price: p ? p.price : 0 }; });
   var btn = document.getElementById('co-place-btn');
   btn.disabled = true; btn.textContent = 'Placing order…';
-  fetch(API + '/api/checkout', { method: 'POST', headers: headers(), body: JSON.stringify({ items: items, name: name, phone: phone, address: address + ', ' + city + ' ' + pin, payment: pay }) })
+  fetch(API + '/api/checkout', { method: 'POST', headers: headers(), body: JSON.stringify({ items: items, name: name, phone: phone, address: address, city: city, pin: pin, payment: pay }) })
     .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
     .then(function (res) {
       btn.disabled = false; btn.textContent = 'Place order';
@@ -1664,6 +1720,120 @@ if (token) {
 renderAuthUI();
 syncSearchClear();
 handleRoute();
+
+/* ---------- employee orders dashboard (#/employee) ---------- */
+var empOrders = [];
+function escHtml(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function isEmployee() { return !!(currentUser && currentUser.role === 'employee'); }
+function renderEmployee() {
+  var loginCard = document.getElementById('emp-login-card');
+  var dash = document.getElementById('emp-dashboard');
+  if (!isEmployee()) {
+    loginCard.style.display = ''; dash.style.display = 'none';
+    document.getElementById('emp-login-notice').innerHTML = currentUser
+      ? '<div class="notice">You are logged in as a customer (' + escHtml(currentUser.email) + '). Log in below with an employee account to see orders.</div>' : '';
+    return;
+  }
+  loginCard.style.display = 'none'; dash.style.display = '';
+  document.getElementById('emp-who').textContent = 'Logged in as ' + currentUser.name + ' (' + currentUser.email + '). New customer orders appear here on Refresh.';
+  loadEmployeeData();
+}
+function loadEmployeeData() {
+  fetch(API + '/api/employee/stats', { headers: headers() })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.error) throw new Error(d.error);
+      var placed = (d.byStatus && d.byStatus.Placed) || 0;
+      document.getElementById('emp-stats').innerHTML =
+        '<div class="emp-stat"><b>' + d.totalOrders + '</b><span>Total orders</span></div>' +
+        '<div class="emp-stat"><b>' + inr(d.revenue) + '</b><span>Revenue</span></div>' +
+        '<div class="emp-stat"><b>' + d.todaysOrders + '</b><span>Orders today</span></div>' +
+        '<div class="emp-stat"><b>' + placed + '</b><span>Waiting to pack</span></div>';
+    })
+    .catch(function (e) { document.getElementById('emp-notice').innerHTML = '<div class="error">' + escHtml(e.message) + '</div>'; });
+  fetch(API + '/api/employee/orders', { headers: headers() })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { document.getElementById('emp-notice').innerHTML = '<div class="error">' + escHtml(res.d.error || 'Could not load orders.') + '</div>'; return; }
+      empOrders = res.d.orders || [];
+      renderEmployeeOrders();
+    })
+    .catch(function () { document.getElementById('emp-notice').innerHTML = '<div class="error">Could not reach the server. Is it running? (npm run dev)</div>'; });
+}
+var EMP_NEXT = { 'Placed': 'Packed', 'Packed': 'Shipped', 'Shipped': 'Delivered', 'Out for delivery': 'Delivered' };
+function renderEmployeeOrders() {
+  var q = document.getElementById('emp-search').value.trim().toLowerCase();
+  var st = document.getElementById('emp-status-filter').value;
+  var list = empOrders.filter(function (o) {
+    if (st && o.status !== st) return false;
+    if (!q) return true;
+    return [o.id, o.customer, o.phone, o.city, (o.itemNames || []).join(' ')].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  var box = document.getElementById('emp-orders');
+  if (!list.length) { box.innerHTML = '<div class="notice">No orders match. When a customer buys a shoe, the order shows up here.</div>'; return; }
+  box.innerHTML = list.map(function (o) {
+    var items = (o.items || []).map(function (it) {
+      return '<div>' + escHtml(it.name) + (it.size ? ' · ' + escHtml(it.size) : '') + ' × ' + it.qty + ' — ' + inr(it.price * it.qty) + '</div>';
+    }).join('');
+    var addr = [o.address, o.city, o.pin].filter(Boolean).join(', ');
+    var next = EMP_NEXT[o.status];
+    var canCancel = ['Placed', 'Packed', 'Shipped'].indexOf(o.status) !== -1;
+    var actions = '';
+    if (next) actions += '<button class="btn" type="button" data-emp-advance="' + escHtml(o.id) + '" data-next="' + next + '">Mark ' + next + '</button>';
+    if (canCancel) actions += '<button class="btn secondary" type="button" data-emp-advance="' + escHtml(o.id) + '" data-next="Cancelled">Cancel order</button>';
+    if (!actions) actions = '<span class="muted">No further action — order is ' + escHtml(o.status) + '.</span>';
+    return '<article class="emp-order">' +
+      '<div class="emp-order-head"><b>' + escHtml(o.id) + '</b>' +
+      '<span class="emp-status' + (o.status === 'Placed' ? ' placed' : '') + '">' + escHtml(o.status) + '</span></div>' +
+      '<div class="emp-meta">Placed ' + escHtml(o.placedOn) + ' · ' + escHtml(o.customer) +
+      (o.phone ? ' · ' + escHtml(o.phone) : '') + (addr ? '<br>' + escHtml(addr) : '') +
+      '<br>Payment: ' + escHtml(o.payment || '—') + ' · Total <strong>' + inr(o.total) + '</strong>' +
+      (o.deliveryFee != null ? ' (delivery ' + (o.deliveryFee ? inr(o.deliveryFee) : 'free') + ')' : '') + '</div>' +
+      '<div class="emp-items">' + items + '</div>' +
+      '<div class="emp-actions">' + actions + '</div></article>';
+  }).join('');
+  box.querySelectorAll('[data-emp-advance]').forEach(function (btn) {
+    btn.onclick = function () { updateOrderStatus(btn.dataset.empAdvance, btn.dataset.next, btn); };
+  });
+}
+function updateOrderStatus(id, status, btn) {
+  btn.disabled = true;
+  fetch(API + '/api/employee/orders/' + encodeURIComponent(id) + '/status', {
+    method: 'PATCH', headers: headers(), body: JSON.stringify({ status: status })
+  }).then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { toast(res.d.error || 'Could not update order.'); btn.disabled = false; return; }
+      toast(id + ' is now ' + status + ' — the customer tracker shows this too.');
+      loadEmployeeData();
+    })
+    .catch(function () { toast('Could not reach the server.'); btn.disabled = false; });
+}
+document.getElementById('form-employee-login').onsubmit = function (e) {
+  e.preventDefault();
+  var email = document.getElementById('emp-email').value.trim();
+  var password = document.getElementById('emp-password').value;
+  fetch(API + '/api/auth/login', { method: 'POST', headers: headers(), body: JSON.stringify({ email: email, password: password }) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { document.getElementById('emp-login-notice').innerHTML = '<div class="error">' + escHtml(res.d.error || 'Login failed.') + '</div>'; return; }
+      if (!res.d.user || res.d.user.role !== 'employee') {
+        document.getElementById('emp-login-notice').innerHTML = '<div class="error">That is a customer account, not an employee account.</div>'; return;
+      }
+      saveSession(res.d.user, res.d.token);
+      toast('Welcome, ' + res.d.user.name);
+      renderEmployee();
+    })
+    .catch(function () { document.getElementById('emp-login-notice').innerHTML = '<div class="error">Could not reach the server. Is it running? (npm run dev)</div>'; });
+};
+document.getElementById('emp-refresh-btn').onclick = loadEmployeeData;
+document.getElementById('emp-search').oninput = renderEmployeeOrders;
+document.getElementById('emp-status-filter').onchange = renderEmployeeOrders;
+document.getElementById('emp-logout-btn').onclick = function () {
+  fetch(API + '/api/auth/logout', { method: 'POST', headers: headers() }).catch(function () {});
+  clearSession();
+  toast('Employee logged out.');
+  renderEmployee();
+};
 </script>
 </body>
 </html>

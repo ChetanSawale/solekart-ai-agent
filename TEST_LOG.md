@@ -531,3 +531,31 @@ reply should speak aloud with shoe rows → speak again without
 tapping (loop) → Stop, then End conversation → Ask AI on a shoe →
 "Is it good for running?" → Type instead fallback → block mic
 permission and confirm the plain-language error + typing fallback.
+
+## Part 13 — Employee login + orders dashboard (20 Dec 2026)
+
+End-to-end server test (port 3141, data files restored after):
+
+| Check | Result |
+|---|---|
+| `GET /api/health` | 200, 60 products, 5 seeded orders PASS |
+| Logged-out `GET /api/employee/orders` | 401 PASS |
+| Customer login `demo@shoestore.in` | 200, `role: customer` PASS |
+| Customer token on employee API | 403 PASS |
+| Customer checkout (S001 UK 9, UPI, Mumbai 400069) | 200, order ORD1054, total ₹4,999 PASS |
+| Employee login `employee@solekart.in` | 200, `role: employee` (seeded on boot) PASS |
+| Employee orders list | New order visible with customer/phone/address/city/PIN, line item size/qty/price, payment, total PASS |
+| Employee stats | 6 orders, revenue ₹59,484, today 1, by-status counts PASS |
+| Invalid transition Placed→Delivered | 409 PASS |
+| Invalid status value | 400 PASS |
+| PATCH status → Packed | 200 PASS |
+| Customer `GET /api/orders/ORD1054` after update | Shows `Packed` + new tracking text PASS |
+| `node --check` server/auth/widget + inline script | PASS |
+| IDs (136, 0 dupes), dead `href="#"` = 0, hex palette minimalist | PASS |
+| `.env` / secrets | No `.env`, no key values PASS |
+
+Honest limits: orders/users are JSON files (demo store, not a real
+database); the seeded employee password is a public demo credential and
+must change before production; dashboard refresh is manual (no live
+push); employee UI verified by code/ID checks + API test, not a browser
+click-through.
