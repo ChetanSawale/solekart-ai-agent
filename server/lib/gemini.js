@@ -20,7 +20,7 @@
 // Without the key this module is inert: isGeminiConfigured() is false and
 // rewriteReply() returns null without touching the network.
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash';
 const TIMEOUT_MS = 15000; // never let a chat request hang on the LLM
 const MAX_REPLY_CHARS = 2000;
 

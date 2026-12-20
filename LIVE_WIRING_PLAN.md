@@ -78,7 +78,7 @@ answered: `"source": "gemini"` or `"source": "rule-based"`.
 - **Env vars** (`.env.example` updated; all values empty, no keys in repo):
   - `GEMINI_API_KEY=` — from Google AI Studio. Reuse the WardWatch key if
     he already has one; do not make a second one.
-  - `GEMINI_MODEL=gemini-2.5-flash` — optional, this is the default.
+  - `GEMINI_MODEL=gemini-3.5-flash` — optional, this is the default.
   - `OPENAI_API_KEY=` — optional backup brain, not wired yet (see TODOs).
 
 ### Exact install (already done in this scaffold)
