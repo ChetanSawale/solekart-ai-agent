@@ -24,6 +24,8 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const { cookieOpts } = require('./auth');
 
 const router = express.Router();
 const USERS_FILE = path.join(__dirname, '..', 'data', 'users.json');
@@ -43,7 +45,7 @@ function loadUsers() {
 // GET /api/auth/google — start Google sign-in.
 router.get('/google', (req, res) => {
   if (!configured()) return res.redirect('/?google_error=not-configured');
-  const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const state = crypto.randomBytes(24).toString('hex'); // CSRF token
   states.set(state, Date.now());
   const params = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID,
@@ -61,8 +63,10 @@ router.get('/google', (req, res) => {
 router.get('/google/callback', async (req, res) => {
   const { code, state } = req.query;
   if (!configured()) return res.redirect('/?google_error=not-configured');
-  if (!code || !states.has(state)) return res.redirect('/?google_error=invalid-state');
+  if (!code || !state || !states.has(state)) return res.redirect('/?google_error=invalid-state');
+  const stateAge = Date.now() - states.get(state);
   states.delete(state);
+  if (stateAge > 10 * 60 * 1000) return res.redirect('/?google_error=invalid-state');
   try {
     // 1. Exchange the code for tokens.
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -74,18 +78,18 @@ router.get('/google/callback', async (req, res) => {
       }),
     });
     const tokens = await tokenRes.json();
-    if (!tokens.access_token) throw new Error('Google token exchange failed: ' + JSON.stringify(tokens));
+    if (!tokens.access_token) throw new Error('Google token exchange failed.'); // never log token payloads
     // 2. Fetch the Google profile.
     const meRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
       headers: { Authorization: `Bearer ${tokens.access_token}` },
     });
     const profile = await meRes.json();
-    if (!profile.email) throw new Error('Google did not return an email.');
+    if (!profile.email || profile.verified_email === false) throw new Error('Google did not return a verified email.');
     // 3. Find-or-create a local user.
     const users = loadUsers();
     let user = users.find((u) => u.email === profile.email.toLowerCase());
     if (!user) {
-      user = { id: 'U' + Date.now().toString(36).toUpperCase(), name: profile.name || profile.email.split('@')[0], email: profile.email.toLowerCase(), passwordHash: null, emailVerified: true, provider: 'google', googleId: profile.id, createdAt: new Date().toISOString() };
+      user = { id: 'U' + Date.now().toString(36).toUpperCase(), name: profile.name || profile.email.split('@')[0], email: profile.email.toLowerCase(), passwordHash: null, emailVerified: true, provider: 'google', googleId: profile.id, role: 'customer', addresses: [], createdAt: new Date().toISOString() };
       users.push(user);
     } else {
       user.emailVerified = true;
@@ -93,8 +97,8 @@ router.get('/google/callback', async (req, res) => {
     }
     fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
     // 4. Issue our own JWT cookie and go home.
-    const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
-    res.cookie('token', token, { httpOnly: true, sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 });
+    const token = jwt.sign({ id: user.id, email: user.email, role: user.role || 'customer' }, JWT_SECRET, { expiresIn: '7d' });
+    res.cookie('token', token, cookieOpts());
     res.redirect('/?google=ok');
   } catch (err) {
     console.error('[auth-google]', err.message);

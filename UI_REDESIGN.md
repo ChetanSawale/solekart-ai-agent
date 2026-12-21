@@ -560,3 +560,18 @@ ID, tracking, orders persisted server-side); the employee side was added:
   payload; employee APIs check the stored record (401 logged out, 403
   customer). Seeded demo employee `employee@solekart.in` /
   `Employee1234`, created on first boot if missing, bcrypt-hashed.
+
+
+## §15 Production must-haves (21 Dec 2026)
+
+Minimalist white preserved. Storefront: stock labels on cards
+(In stock / Only X left in orange / Out of stock with Add disabled),
+checkout gains saved-address picker, coupon apply with live summary
+discount, save-address checkbox. New `#/orders` page: order history
+cards (status pill, track, buy again, request return), address book
+CRUD with default badge. Employee dashboard gains tabs — Orders &
+returns (return approve/reject/mark-refunded buttons, coupon +
+notification lines on each order, returns-to-review and low-stock
+stats), Products & stock (search, inline price/stock edit, add
+product, activate/deactivate), Coupons (create/list/activate).
+Mobile: existing responsive grids/forms reused.

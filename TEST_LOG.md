@@ -559,3 +559,42 @@ database); the seeded employee password is a public demo credential and
 must change before production; dashboard refresh is manual (no live
 push); employee UI verified by code/ID checks + API test, not a browser
 click-through.
+
+
+## Part 14 — Production must-haves (21 Dec 2026)
+
+Live server + mock SendGrid/Twilio HTTP server (env
+`SENDGRID_API_BASE`/`TWILIO_API_BASE` pointed at the mock; dummy keys).
+Data files backed up before and restored after. **43/43 PASS:**
+
+| Check | Result |
+|---|---|
+| Health config flags + warnings | PASS |
+| Security headers (CSP/nosniff/permissions mic=self) | PASS |
+| Foreign Origin → 403; oversized body → 413 | PASS |
+| Google not-configured redirect | PASS |
+| OTP emailed via mock SendGrid, code NOT in response, payload shape | PASS |
+| Wrong OTP 401; correct OTP logs in | PASS |
+| Demo employee password rejected when EMPLOYEE_PASSWORD set; env login works | PASS |
+| Employee APIs 401 logged out / 403 customer | PASS |
+| Address CRUD + default switch/delete restore | PASS |
+| WELCOME10 discount capped; invalid 404; expired 400 | PASS |
+| Out-of-stock checkout 409 | PASS |
+| Checkout server price (client price ₹1 ignored) + coupon + saved address | PASS |
+| Stock decremented; cancel restocks; return approve restocks | PASS |
+| Notifications: 2 emails + 1 SMS sent to mock, +91 number, logged on order | PASS |
+| Order history isolation; public tracking strips PII | PASS |
+| Return request → approve → refunded; non-owner 404; tracking reflects | PASS |
+| Employee price/stock edit live on storefront; add/deactivate product | PASS |
+| Login rate limit → 429; chat still works | PASS |
+
+Unconfigured run: demo OTP returned + labelled, checkout notifications
+logged `skipped` (email/email-employee/SMS), demo-employee warning
+logged, health warnings present. `NODE_ENV=production` without
+`JWT_SECRET` exits 1 with a clear message.
+
+Honest limits: SendGrid/Twilio/Google verified against mocks and
+request shapes only — live delivery needs real keys. Refunds are
+manual status tracking until a payment gateway exists. Stock is
+product-level (not per-size). JSON store until MongoDB. Frontend
+verified by syntax/ID checks, not browser click-through.

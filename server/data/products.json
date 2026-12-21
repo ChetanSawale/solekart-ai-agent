@@ -31,7 +31,8 @@
       "sole": "EVA + rubber",
       "best_for": "running",
       "material": "Engineered mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S002",
@@ -65,7 +66,8 @@
       "sole": "Boost foam",
       "best_for": "running",
       "material": "Primeknit textile"
-    }
+    },
+    "active": true
   },
   {
     "id": "S003",
@@ -90,7 +92,7 @@
     "sole": "Nitro foam",
     "best_for": "running",
     "description": "Featherlight racer with nitrogen-infused foam. Great for tempo runs and race day.",
-    "stock": 41,
+    "stock": 3,
     "deliveryDays": 2,
     "returnDays": 7,
     "image_url": "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=800&auto=format&fit=crop",
@@ -99,7 +101,8 @@
       "sole": "Nitro foam",
       "best_for": "running",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S004",
@@ -124,7 +127,7 @@
     "sole": "Gel + EVA",
     "best_for": "running",
     "description": "Trusted daily trainer with Gel cushioning at the heel. Comfortable for beginners and marathon training.",
-    "stock": 55,
+    "stock": 0,
     "deliveryDays": 3,
     "returnDays": 7,
     "image_url": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?q=80&w=800&auto=format&fit=crop",
@@ -133,7 +136,8 @@
       "sole": "Gel + EVA",
       "best_for": "running",
       "material": "Mesh + synthetic"
-    }
+    },
+    "active": true
   },
   {
     "id": "S005",
@@ -158,7 +162,7 @@
     "sole": "Fresh Foam",
     "best_for": "running, trail",
     "description": "Trail-ready runner with grippy outsole and plush Fresh Foam midsole for off-road miles.",
-    "stock": 27,
+    "stock": 5,
     "deliveryDays": 3,
     "returnDays": 7,
     "image_url": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?q=80&w=800&auto=format&fit=crop",
@@ -167,7 +171,8 @@
       "sole": "Fresh Foam",
       "best_for": "running, trail",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S006",
@@ -201,7 +206,8 @@
       "sole": "Floatride foam",
       "best_for": "running",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S007",
@@ -235,7 +241,8 @@
       "sole": "EVA",
       "best_for": "running, walking",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S008",
@@ -269,7 +276,8 @@
       "sole": "Air Zoom unit",
       "best_for": "running",
       "material": "Flyknit"
-    }
+    },
+    "active": true
   },
   {
     "id": "S009",
@@ -303,7 +311,8 @@
       "sole": "EVA",
       "best_for": "running",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S010",
@@ -337,7 +346,8 @@
       "sole": "Ignite foam",
       "best_for": "running, gym",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S011",
@@ -371,7 +381,8 @@
       "sole": "Gel + EVA",
       "best_for": "running, walking",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S012",
@@ -405,7 +416,8 @@
       "sole": "EVA",
       "best_for": "running, daily wear",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S013",
@@ -439,7 +451,8 @@
       "sole": "Rubber cupsole",
       "best_for": "daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S014",
@@ -464,7 +477,7 @@
     "sole": "Rubber shell-toe",
     "best_for": "daily wear",
     "description": "The iconic shell-toe sneaker. Timeless style, full-grain leather, all-day comfort.",
-    "stock": 60,
+    "stock": 2,
     "deliveryDays": 2,
     "returnDays": 7,
     "image_url": "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?q=80&w=800&auto=format&fit=crop",
@@ -473,7 +486,8 @@
       "sole": "Rubber shell-toe",
       "best_for": "daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S015",
@@ -507,7 +521,8 @@
       "sole": "Rubber",
       "best_for": "daily wear",
       "material": "Suede"
-    }
+    },
+    "active": true
   },
   {
     "id": "S016",
@@ -541,7 +556,8 @@
       "sole": "Waffle rubber",
       "best_for": "daily wear, skateboarding",
       "material": "Canvas + suede"
-    }
+    },
+    "active": true
   },
   {
     "id": "S017",
@@ -575,7 +591,8 @@
       "sole": "Rubber",
       "best_for": "daily wear",
       "material": "Canvas"
-    }
+    },
+    "active": true
   },
   {
     "id": "S018",
@@ -609,7 +626,8 @@
       "sole": "Air-cushioned rubber",
       "best_for": "daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S019",
@@ -643,7 +661,8 @@
       "sole": "Rubber",
       "best_for": "daily wear",
       "material": "Synthetic leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S020",
@@ -677,7 +696,8 @@
       "sole": "EVA",
       "best_for": "daily wear, walking",
       "material": "Knit textile"
-    }
+    },
+    "active": true
   },
   {
     "id": "S021",
@@ -711,7 +731,8 @@
       "sole": "EVA",
       "best_for": "daily wear",
       "material": "Suede + mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S022",
@@ -745,7 +766,8 @@
       "sole": "EVA",
       "best_for": "daily wear",
       "material": "Mesh + synthetic"
-    }
+    },
+    "active": true
   },
   {
     "id": "S023",
@@ -779,7 +801,8 @@
       "sole": "Rubber",
       "best_for": "daily wear",
       "material": "Synthetic leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S024",
@@ -813,7 +836,8 @@
       "sole": "Rubber gum sole",
       "best_for": "daily wear",
       "material": "Leather + suede"
-    }
+    },
+    "active": true
   },
   {
     "id": "S025",
@@ -838,7 +862,7 @@
     "sole": "Leather + rubber",
     "best_for": "office",
     "description": "Hand-finished leather Oxfords with cushioned insole \u2014 sharp for office and weddings.",
-    "stock": 22,
+    "stock": 4,
     "deliveryDays": 3,
     "returnDays": 7,
     "image_url": "https://images.unsplash.com/photo-1533867617858-e7b97e060509?q=80&w=800&auto=format&fit=crop",
@@ -847,7 +871,8 @@
       "sole": "Leather + rubber",
       "best_for": "office",
       "material": "Full-grain leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S026",
@@ -881,7 +906,8 @@
       "sole": "TPR",
       "best_for": "office, daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S027",
@@ -915,7 +941,8 @@
       "sole": "Rubber",
       "best_for": "office, wedding",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S028",
@@ -949,7 +976,8 @@
       "sole": "TPR",
       "best_for": "office",
       "material": "Synthetic leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S029",
@@ -983,7 +1011,8 @@
       "sole": "Rubber",
       "best_for": "office, daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S030",
@@ -1017,7 +1046,8 @@
       "sole": "TPR",
       "best_for": "office, wedding",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S031",
@@ -1051,7 +1081,8 @@
       "sole": "TPR",
       "best_for": "office",
       "material": "Synthetic leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S032",
@@ -1085,7 +1116,8 @@
       "sole": "Rubber",
       "best_for": "office, wedding",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S033",
@@ -1119,7 +1151,8 @@
       "sole": "Rubber",
       "best_for": "office, daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S034",
@@ -1153,7 +1186,8 @@
       "sole": "TPR",
       "best_for": "office, party",
       "material": "Synthetic leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S035",
@@ -1187,7 +1221,8 @@
       "sole": "Rubber (non-marking)",
       "best_for": "badminton, gym",
       "material": "Mesh + synthetic"
-    }
+    },
+    "active": true
   },
   {
     "id": "S036",
@@ -1221,7 +1256,8 @@
       "sole": "EVA + rubber",
       "best_for": "gym, training",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S037",
@@ -1255,7 +1291,8 @@
       "sole": "Spiked TPU",
       "best_for": "cricket",
       "material": "Synthetic"
-    }
+    },
+    "active": true
   },
   {
     "id": "S038",
@@ -1289,7 +1326,8 @@
       "sole": "FG studs",
       "best_for": "football",
       "material": "Synthetic leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S039",
@@ -1323,7 +1361,8 @@
       "sole": "Zoom Air",
       "best_for": "basketball",
       "material": "Mesh + leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S040",
@@ -1357,7 +1396,8 @@
       "sole": "Rubber (non-marking)",
       "best_for": "tennis",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S041",
@@ -1391,7 +1431,8 @@
       "sole": "EVA",
       "best_for": "gym, training",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S042",
@@ -1425,7 +1466,8 @@
       "sole": "Gel + rubber",
       "best_for": "volleyball",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S043",
@@ -1459,7 +1501,8 @@
       "sole": "Vibram",
       "best_for": "trail, trekking",
       "material": "Mesh + synthetic"
-    }
+    },
+    "active": true
   },
   {
     "id": "S044",
@@ -1493,7 +1536,8 @@
       "sole": "Rubber (non-marking)",
       "best_for": "badminton",
       "material": "Mesh"
-    }
+    },
+    "active": true
   },
   {
     "id": "S045",
@@ -1527,7 +1571,8 @@
       "sole": "Croslite",
       "best_for": "daily wear",
       "material": "Croslite resin"
-    }
+    },
+    "active": true
   },
   {
     "id": "S046",
@@ -1561,7 +1606,8 @@
       "sole": "Rubber",
       "best_for": "daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S047",
@@ -1595,7 +1641,8 @@
       "sole": "EVA + cork",
       "best_for": "daily wear",
       "material": "Suede + cork"
-    }
+    },
+    "active": true
   },
   {
     "id": "S048",
@@ -1629,7 +1676,8 @@
       "sole": "EVA",
       "best_for": "daily wear, travel",
       "material": "Synthetic"
-    }
+    },
+    "active": true
   },
   {
     "id": "S049",
@@ -1663,7 +1711,8 @@
       "sole": "Croslite",
       "best_for": "daily wear",
       "material": "Croslite resin"
-    }
+    },
+    "active": true
   },
   {
     "id": "S050",
@@ -1697,7 +1746,8 @@
       "sole": "TPR",
       "best_for": "party, daily wear",
       "material": "Synthetic leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S051",
@@ -1731,7 +1781,8 @@
       "sole": "EVA",
       "best_for": "daily wear, walking",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S052",
@@ -1765,7 +1816,8 @@
       "sole": "EVA",
       "best_for": "daily wear",
       "material": "EVA"
-    }
+    },
+    "active": true
   },
   {
     "id": "S053",
@@ -1799,7 +1851,8 @@
       "sole": "Vibram",
       "best_for": "trekking, hiking",
       "material": "Leather + nubuck"
-    }
+    },
+    "active": true
   },
   {
     "id": "S054",
@@ -1833,7 +1886,8 @@
       "sole": "Rubber",
       "best_for": "daily wear, office",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S055",
@@ -1867,7 +1921,8 @@
       "sole": "Rubber lug",
       "best_for": "trekking, daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S056",
@@ -1901,7 +1956,8 @@
       "sole": "Rubber",
       "best_for": "daily wear, party",
       "material": "Suede"
-    }
+    },
+    "active": true
   },
   {
     "id": "S057",
@@ -1935,7 +1991,8 @@
       "sole": "Rubber lug",
       "best_for": "winter, trekking",
       "material": "Waterproof leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S058",
@@ -1969,7 +2026,8 @@
       "sole": "Rubber + steel toe",
       "best_for": "biking, daily wear",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S059",
@@ -2003,7 +2061,8 @@
       "sole": "Rubber",
       "best_for": "daily wear, party",
       "material": "Leather"
-    }
+    },
+    "active": true
   },
   {
     "id": "S060",
@@ -2037,6 +2096,7 @@
       "sole": "Crepe",
       "best_for": "daily wear, office",
       "material": "Suede"
-    }
+    },
+    "active": true
   }
 ]

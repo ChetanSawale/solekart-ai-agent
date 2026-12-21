@@ -478,6 +478,20 @@
   .card:hover .quick-add,.card:focus-within .quick-add{pointer-events:auto}
   .card:focus-visible{outline:2px solid #FF4D00;outline-offset:3px}
   .pm-grid img{min-height:420px}
+
+  .stock-label{font-size:13px;font-weight:600;color:#333333}
+  .stock-label.low{color:#FF4D00}
+  .stock-label.out{color:#737373}
+  .add-btn:disabled{opacity:.4;cursor:not-allowed}
+  .emp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .emp-tab{border:1px solid #E5E5E5;background:#FFFFFF;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;color:#111111}
+  .emp-tab.active{background:#111111;color:#FFFFFF;border-color:#111111}
+  .emp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+  .emp-form input,.emp-form select{padding:11px 12px;border:1px solid #E5E5E5;border-radius:12px;font-size:14px;background:#FFFFFF;color:#111111;width:100%;box-sizing:border-box}
+  .emp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid #E5E5E5;border-radius:12px;padding:12px;margin:10px 0;background:#FFFFFF}
+  .emp-row input{width:90px;padding:8px;border:1px solid #E5E5E5;border-radius:12px;font-size:14px}
+  .order-card{border:1px solid #E5E5E5;border-radius:12px;padding:16px;margin:12px 0;background:#FFFFFF}
+  .co-form select{padding:11px 12px;border:1px solid #E5E5E5;border-radius:12px;font-size:14px;background:#FFFFFF;color:#111111}
 </style>
 </head>
 <body>
@@ -671,6 +685,13 @@
       <p class="muted" style="margin:0">Demo checkout — no real payment is taken. Your order gets a real order ID you can track on the Track Order page.</p>
       <div id="co-notice"></div>
       <div class="co-summary" id="co-summary"></div>
+      <label style="font-size:14px;font-weight:600">Saved address</label>
+      <select id="co-saved-address"><option value="">Use a new address below</option></select>
+      <div class="row" style="gap:10px">
+        <input type="text" id="co-coupon" placeholder="Coupon code (try WELCOME10)" style="flex:1;min-width:160px;text-transform:uppercase">
+        <button class="btn secondary" type="button" id="co-coupon-btn">Apply coupon</button>
+      </div>
+      <div id="co-coupon-msg" class="muted" style="font-size:13px"></div>
       <input type="text" id="co-name" placeholder="Full name" required>
       <input type="tel" id="co-phone" placeholder="Phone (10 digits)" required inputmode="numeric" maxlength="10">
       <textarea id="co-address" placeholder="Delivery address — flat, street, area" required></textarea>
@@ -678,6 +699,7 @@
         <input type="text" id="co-city" placeholder="City" required style="flex:1;min-width:120px">
         <input type="text" id="co-pincode" placeholder="PIN code (6 digits)" required inputmode="numeric" maxlength="6" style="flex:1;min-width:120px">
       </div>
+      <label style="font-size:14px"><input type="checkbox" id="co-save-address"> Save this address to my address book</label>
       <div>
         <strong style="font-size:14px">Payment method</strong>
         <div class="pay-row" style="margin-top:6px">
@@ -733,7 +755,7 @@
     <form class="auth-form" id="form-signup">
       <input type="text" id="signup-name" placeholder="Full name" required>
       <input type="email" id="signup-email" placeholder="Email" required>
-      <input type="password" id="signup-password" placeholder="Password (min 6 characters)" required>
+      <input type="password" id="signup-password" placeholder="Password (min 8 characters)" required>
       <button class="btn" type="submit">Create account</button>
     </form>
     <form class="auth-form" id="form-otp">
@@ -741,7 +763,7 @@
       <button class="btn secondary" type="button" id="send-otp-btn">Send OTP</button>
       <input type="text" id="otp-code" placeholder="6-digit OTP" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
       <button class="btn" type="submit">Verify OTP &amp; log in</button>
-      <p class="muted">Demo mode: the OTP is shown on screen after sending (in production it is emailed, never shown).</p>
+      <p class="muted">With SendGrid configured the OTP is emailed. In local demo mode it is shown on screen instead.</p>
     </form>
     <a class="google-btn" href="/api/auth/google">Continue with Google</a>
     <p class="muted" style="text-align:center">No Google setup yet? The button will tell you — it never crashes.</p>
@@ -750,6 +772,32 @@
   </div>
 </section>
 
+
+<section class="page" id="page-orders" aria-label="My orders">
+  <div class="page-wrap narrow">
+    <div class="page-card">
+      <h2>My orders</h2>
+      <p class="muted">Your order history, returns and saved addresses.</p>
+      <div id="orders-notice"></div>
+      <div id="my-orders"></div>
+      <h3 style="margin-top:28px">Address book</h3>
+      <div id="my-addresses"></div>
+      <form class="auth-form active" id="form-address" style="margin-top:14px">
+        <strong style="font-size:14px">Add an address</strong>
+        <input type="text" id="addr-label" placeholder="Label (Home / Work)">
+        <input type="text" id="addr-name" placeholder="Full name" required>
+        <input type="tel" id="addr-phone" placeholder="Phone (10 digits)" required maxlength="10">
+        <input type="text" id="addr-address" placeholder="Flat, street, area" required>
+        <div class="row" style="gap:10px">
+          <input type="text" id="addr-city" placeholder="City" required style="flex:1;min-width:120px">
+          <input type="text" id="addr-pin" placeholder="PIN (6 digits)" required maxlength="6" style="flex:1;min-width:120px">
+        </div>
+        <label style="font-size:14px"><input type="checkbox" id="addr-default"> Make this my default address</label>
+        <button class="btn" type="submit">Save address</button>
+      </form>
+    </div>
+  </div>
+</section>
 <section class="page" id="page-employee" aria-label="Employee orders">
   <div class="page-wrap">
     <div class="page-card" id="emp-login-card" style="max-width:520px;margin:0 auto;display:none">
@@ -760,7 +808,7 @@
         <input type="email" id="emp-email" placeholder="Employee email" required value="employee@solekart.in">
         <input type="password" id="emp-password" placeholder="Password" required>
         <button class="btn" type="submit">Log in as employee</button>
-        <p class="muted">Demo employee account: employee@solekart.in / Employee1234</p>
+        <p class="muted">Demo employee account: employee@solekart.in / Employee1234 — until EMPLOYEE_EMAIL + EMPLOYEE_PASSWORD are set on the server.</p>
       </form>
     </div>
     <div id="emp-dashboard" style="display:none">
@@ -774,6 +822,38 @@
       <p class="muted" id="emp-who"></p>
       <div id="emp-notice"></div>
       <div class="emp-stats" id="emp-stats"></div>
+      <div class="emp-tabs">
+        <button class="emp-tab active" type="button" data-emp-tab="orders">Orders &amp; returns</button>
+        <button class="emp-tab" type="button" data-emp-tab="products">Products &amp; stock</button>
+        <button class="emp-tab" type="button" data-emp-tab="coupons">Coupons</button>
+      </div>
+      <div id="emp-sec-products" style="display:none">
+        <div class="emp-toolbar"><input id="emp-prod-search" type="search" placeholder="Search products by name, brand or ID"></div>
+        <form class="emp-form" id="form-emp-product">
+          <input id="ep-name" placeholder="New product name" required>
+          <input id="ep-brand" placeholder="Brand">
+          <select id="ep-category"><option>Running</option><option selected>Sneakers</option><option>Formal</option><option>Sports</option><option>Sandals</option><option>Boots</option></select>
+          <input id="ep-price" type="number" min="1" placeholder="Price ₹" required>
+          <input id="ep-mrp" type="number" min="1" placeholder="MRP ₹">
+          <input id="ep-stock" type="number" min="0" placeholder="Stock">
+          <button class="btn" type="submit">Add product</button>
+        </form>
+        <div id="emp-products"></div>
+      </div>
+      <div id="emp-sec-coupons" style="display:none">
+        <form class="emp-form" id="form-emp-coupon">
+          <input id="ec-code" placeholder="Code (e.g. FEST20)" required style="text-transform:uppercase">
+          <select id="ec-type"><option value="percent">Percent off</option><option value="flat">Flat ₹ off</option></select>
+          <input id="ec-value" type="number" min="1" placeholder="Value" required>
+          <input id="ec-min" type="number" min="0" placeholder="Min order ₹">
+          <input id="ec-max" type="number" min="0" placeholder="Max discount ₹">
+          <input id="ec-expiry" type="date" aria-label="Expiry date">
+          <input id="ec-limit" type="number" min="1" placeholder="Usage limit">
+          <button class="btn" type="submit">Create coupon</button>
+        </form>
+        <div id="emp-coupons"></div>
+      </div>
+      <div id="emp-sec-orders">
       <div class="emp-toolbar">
         <input id="emp-search" type="search" placeholder="Search order ID, customer, phone or shoe">
         <select id="emp-status-filter" aria-label="Filter by status">
@@ -783,6 +863,7 @@
         </select>
       </div>
       <div id="emp-orders"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -796,7 +877,7 @@
       <p>Demo store — no real payment is taken.</p>
     </div>
     <div><h4>Shop</h4><a href="#/shop/Running" data-cat-link="Running">Running</a><a href="#/shop/Sneakers" data-cat-link="Sneakers">Sneakers</a><a href="#/shop/Formal" data-cat-link="Formal">Formal</a><a href="#/shop/Sports" data-cat-link="Sports">Sports</a><a href="#/shop/Sandals" data-cat-link="Sandals">Sandals</a><a href="#/shop/Boots" data-cat-link="Boots">Boots</a></div>
-    <div><h4>Help</h4><a href="#/track" id="foot-track">Track order</a><a href="#/home" id="foot-returns">Returns &amp; refunds</a><a href="#/home" id="foot-size">Size guide</a><a href="#/home" id="foot-agent">Talk to the AI agent</a></div>
+    <div><h4>Help</h4><a href="#/track" id="foot-track">Track order</a><a href="#/orders" id="foot-orders">My orders &amp; addresses</a><a href="#/home" id="foot-returns">Returns &amp; refunds</a><a href="#/home" id="foot-size">Size guide</a><a href="#/home" id="foot-agent">Talk to the AI agent</a></div>
     <div><h4>Why SoleKart</h4><a href="#/employee" id="foot-employee">Employee login</a><a href="#/home" id="foot-why">AI that knows all 60 shoes</a><a href="#/home" id="foot-voice">Voice support (Twilio)</a><a href="#/home" id="foot-lang">7 languages</a></div>
   </div>
   <div class="foot-bottom">© 2026 SoleKart · Ask SoleKart AI in 7 languages · Free delivery over ₹499 · 7-day returns · COD · UPI · Card</div>
@@ -859,6 +940,11 @@ function toast(msg) {
 }
 function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
 function offPct(p) { return p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0; }
+function stockLabel(p) {
+  if (!p.stock) return '<span class="stock-label out">Out of stock</span>';
+  if (p.stock <= 5) return '<span class="stock-label low">Only ' + p.stock + ' left</span>';
+  return '<span class="stock-label">In stock</span>';
+}
 
 /* ---------- hash routing: real pages, not one long page ----------
  * Routes: #/home #/shop #/shop/<Category> #/product/<id> #/wishlist
@@ -874,7 +960,7 @@ function navigate(hash) {
 }
 function showPage(name, title) {
   currentRoute = name;
-  ['home','shop','product','wishlist','bag','checkout','track','login','employee'].forEach(function (n) {
+  ['home','shop','product','wishlist','bag','checkout','track','login','employee','orders'].forEach(function (n) {
     var el = document.getElementById('page-' + n);
     if (el) el.classList.toggle('active', n === name);
   });
@@ -912,6 +998,7 @@ function handleRoute() {
     return;
   }
   if (name === 'employee') { showPage('employee', 'Employee orders'); renderEmployee(); return; }
+  if (name === 'orders') { showPage('orders', 'My orders'); renderMyOrders(); return; }
   if (name === 'login') {
     showPage('login', 'Log in');
     switchTab(['signup','otp'].indexOf(parts[1]) !== -1 ? parts[1] : 'login');
@@ -1159,9 +1246,10 @@ function loadProducts() {
           '<span class="price-row"><span class="price">' + inr(p.price) + '</span><span class="mrp">' + inr(p.mrp) + '</span>' +
           (off ? '<span class="off">' + off + '% off</span>' : '') + '</span>' +
           '<span class="rating-row"><span class="rating-badge">★ ' + p.rating + '</span> (' + p.reviews.toLocaleString('en-IN') + ')</span>' +
+          stockLabel(p) +
           '<span class="size-hint">Sizes ' + ((p.sizes && p.sizes.length) ? p.sizes[0].replace('UK ', 'UK ') + '–' + p.sizes[p.sizes.length - 1].replace('UK ', '') : 'UK 6–11') + ' · ' + p.category + '</span>' +
           '<button class="ask-ai-link" type="button">Ask AI about this shoe →</button>' +
-          '<button class="add-btn">Add to Bag</button></div>';
+          '<button class="add-btn"' + (p.stock ? '' : ' disabled') + '>' + (p.stock ? 'Add to Bag' : 'Out of stock') + '</button></div>';
         d.querySelector('.wishlist').onclick = function (e) { e.stopPropagation(); toggleWishlist(p.id); };
         // FIX: card buttons used to add the shoe with NO size at all. Like
         // Nike/Myntra, they now open the product modal so the shopper picks
@@ -1222,7 +1310,7 @@ function renderProduct(id, box, isPage) {
       '<button class="qty-btn" id="pm-qty-minus" aria-label="Decrease quantity">−</button><strong id="pm-qty">1</strong>' +
       '<button class="qty-btn" id="pm-qty-plus" aria-label="Increase quantity">+</button></div>' +
       '<h3 style="margin:16px 0 4px">Specifications</h3><table class="spec-table"><tr><td>Brand</td><td>' + p.brand + '</td></tr><tr><td>Category</td><td>' + p.category + '</td></tr><tr><td>For</td><td>' + p.gender + '</td></tr><tr><td>Material</td><td>' + p.material + '</td></tr><tr><td>Sole</td><td>' + p.sole + '</td></tr><tr><td>Best for</td><td>' + p.best_for + '</td></tr><tr><td>Colour</td><td>' + p.colour + '</td></tr><tr><td>Sizes</td><td>' + p.sizes.join(', ') + '</td></tr></table>' +
-      '<div class="pm-delivery"><strong>Delivery &amp; returns:</strong> ' + (p.stock > 0 ? p.stock + ' in stock' : 'Out of stock') + ' · Delivery in ' + p.deliveryDays + ' days · Free delivery over ₹499 (else ₹49) · 7-day returns · Free size exchange · COD / UPI / Card</div>' +
+      '<div class="pm-delivery"><strong>Delivery &amp; returns:</strong> ' + stockLabel(p) + ' (' + p.stock + ')' + ' · Delivery in ' + p.deliveryDays + ' days · Free delivery over ₹499 (else ₹49) · 7-day returns · Free size exchange · COD / UPI / Card</div>' +
       '<div class="row"><button class="btn" id="pm-add" disabled>Add to Bag — pick a size</button><button class="btn secondary" id="pm-ask">Ask AI about this shoe</button><button class="btn secondary" id="pm-wish">' + (wishlist.indexOf(p.id) !== -1 ? '♥ Saved' : '♡ Save to wishlist') + '</button></div>' +
       '<div class="row" style="margin-top:8px"><button class="btn secondary" id="pm-close">' + (isPage ? 'Back to shop' : 'Close') + '</button></div>' +
       '</div></div>';
@@ -1233,7 +1321,7 @@ function renderProduct(id, box, isPage) {
         box.querySelectorAll('#pm-sizes .size-pill').forEach(function (x) { x.classList.toggle('active', x === btn); x.classList.remove('required'); });
         box.querySelector('#pm-size-warn').classList.remove('show');
         addBtn.disabled = false;
-        addBtn.textContent = 'Add to Bag — ' + selectedSize;
+        addBtn.textContent = p.stock ? 'Add to Bag — ' + selectedSize : 'Out of stock'; if (!p.stock) addBtn.disabled = true;
       };
     });
     addBtn.onclick = function () {
@@ -1397,11 +1485,44 @@ document.getElementById('cart-btn').onclick = function () { navigate('#/bag'); }
  * server never stored it). It now opens a real checkout step: address +
  * payment, then a confirmation with the order ID and a working Track button.
  * The server persists the order, so tracking the new ID works. */
+var appliedCoupon = null; // { code, discount } validated by the server
 function cartTotals() {
   var subtotal = 0, mrpTotal = 0;
   cart.forEach(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); if (p) { subtotal += p.price * c.qty; mrpTotal += p.mrp * c.qty; } });
   var deliveryFee = subtotal >= 499 || !subtotal ? 0 : 49;
   return { subtotal: subtotal, mrpTotal: mrpTotal, deliveryFee: deliveryFee, total: subtotal + deliveryFee };
+}
+function renderCheckoutSummary() {
+  var t = cartTotals();
+  var discount = appliedCoupon ? appliedCoupon.discount : 0;
+  var deliveryFee = (t.subtotal - discount) >= 499 || !t.subtotal ? 0 : 49;
+  var lines = cart.map(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); return p ? p.name + (c.size ? ' (' + c.size + ')' : '') + ' × ' + c.qty + ' — ' + inr(p.price * c.qty) : ''; }).join('<br>');
+  document.getElementById('co-summary').innerHTML =
+    '<div style="font-weight:700;margin-bottom:6px">Order summary (' + cart.reduce(function (a, c) { return a + c.qty; }, 0) + ' items)</div>' + lines +
+    '<div class="row" style="margin-top:8px"><span>Subtotal</span><strong>' + inr(t.subtotal) + '</strong></div>' +
+    (discount ? '<div class="row"><span>Coupon ' + escHtml(appliedCoupon.code) + '</span><strong style="color:#FF4D00">−' + inr(discount) + '</strong></div>' : '') +
+    '<div class="row"><span>Delivery</span><strong>' + (deliveryFee ? inr(deliveryFee) : 'FREE') + '</strong></div>' +
+    (t.mrpTotal > t.subtotal ? '<div class="row"><span>You save on MRP</span><strong style="color:#FF4D00">' + inr(t.mrpTotal - t.subtotal) + '</strong></div>' : '') +
+    '<div class="row" style="border-top:1px solid #E5E5E5;padding-top:6px;margin-top:6px"><span><strong>Total to pay</strong></span><strong>' + inr(t.subtotal - discount + deliveryFee) + '</strong></div>';
+}
+function loadSavedAddresses() {
+  var sel = document.getElementById('co-saved-address');
+  if (!sel) return;
+  fetch(API + '/api/addresses', { headers: headers() }).then(function (r) { return r.json(); }).then(function (d) {
+    var list = d.addresses || [];
+    sel.innerHTML = '<option value="">Use a new address below</option>' + list.map(function (a) {
+      return '<option value="' + escHtml(a.id) + '"' + (a.isDefault ? ' selected' : '') + '>' +
+        escHtml(a.label) + ' — ' + escHtml(a.name) + ', ' + escHtml(a.city) + ' ' + escHtml(a.pin) + (a.isDefault ? ' (default)' : '') + '</option>';
+    }).join('');
+    toggleSavedAddressFields();
+  }).catch(function () {});
+}
+function toggleSavedAddressFields() {
+  var useSaved = !!document.getElementById('co-saved-address').value;
+  ['co-name','co-phone','co-address','co-city','co-pincode'].forEach(function (id) {
+    document.getElementById(id).required = !useSaved;
+    document.getElementById(id).disabled = useSaved;
+  });
 }
 function openCheckout() {
   closeAgentPanel();
@@ -1429,14 +1550,8 @@ function openCheckout() {
     if (window.location.hash !== '#/bag') history.replaceState(null, '', '#/bag');
     return;
   }
-  var t = cartTotals();
-  var lines = cart.map(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); return p ? p.name + (c.size ? ' (' + c.size + ')' : '') + ' × ' + c.qty + ' — ' + inr(p.price * c.qty) : ''; }).join('<br>');
-  document.getElementById('co-summary').innerHTML =
-    '<div style="font-weight:700;margin-bottom:6px">Order summary (' + cart.reduce(function (a, c) { return a + c.qty; }, 0) + ' items)</div>' + lines +
-    '<div class="row" style="margin-top:8px"><span>Subtotal</span><strong>' + inr(t.subtotal) + '</strong></div>' +
-    '<div class="row"><span>Delivery</span><strong>' + (t.deliveryFee ? inr(t.deliveryFee) : 'FREE') + '</strong></div>' +
-    (t.mrpTotal > t.subtotal ? '<div class="row"><span>You save on MRP</span><strong style="color:#FF4D00">' + inr(t.mrpTotal - t.subtotal) + '</strong></div>' : '') +
-    '<div class="row" style="border-top:1px solid #E5E5E5;padding-top:6px;margin-top:6px"><span><strong>Total to pay</strong></span><strong>' + inr(t.total) + '</strong></div>';
+  renderCheckoutSummary();
+  loadSavedAddresses();
   document.getElementById('co-name').value = currentUser.name || '';
   document.getElementById('co-notice').innerHTML = '';
   document.getElementById('form-checkout').style.display = '';
@@ -1456,13 +1571,16 @@ document.getElementById('form-checkout').onsubmit = function (e) {
   var city = document.getElementById('co-city').value.trim();
   var pin = document.getElementById('co-pincode').value.trim();
   var pay = (document.querySelector('input[name="co-pay"]:checked') || {}).value || '';
-  if (!name || !address || !city) { notice.innerHTML = '<div class="error">Please fill in your name, address and city.</div>'; return; }
-  if (!/^[6-9]\d{9}$/.test(phone)) { notice.innerHTML = '<div class="error">Enter a valid 10-digit phone number starting with 6–9.</div>'; return; }
-  if (!/^\d{6}$/.test(pin)) { notice.innerHTML = '<div class="error">Enter a valid 6-digit PIN code.</div>'; return; }
+  var savedAddressId = document.getElementById('co-saved-address').value;
+  if (!savedAddressId) {
+    if (!name || !address || !city) { notice.innerHTML = '<div class="error">Please fill in your name, address and city.</div>'; return; }
+    if (!/^[6-9]\d{9}$/.test(phone)) { notice.innerHTML = '<div class="error">Enter a valid 10-digit phone number starting with 6–9.</div>'; return; }
+    if (!/^\d{6}$/.test(pin)) { notice.innerHTML = '<div class="error">Enter a valid 6-digit PIN code.</div>'; return; }
+  }
   var items = cart.map(function (c) { var p = allProducts.find(function (x) { return x.id === c.id; }); return { id: c.id, qty: c.qty, size: c.size || '', price: p ? p.price : 0 }; });
   var btn = document.getElementById('co-place-btn');
   btn.disabled = true; btn.textContent = 'Placing order…';
-  fetch(API + '/api/checkout', { method: 'POST', headers: headers(), body: JSON.stringify({ items: items, name: name, phone: phone, address: address, city: city, pin: pin, payment: pay }) })
+  fetch(API + '/api/checkout', { method: 'POST', headers: headers(), body: JSON.stringify({ items: items, name: name, phone: phone, address: address, city: city, pin: pin, payment: pay, addressId: savedAddressId || undefined, couponCode: appliedCoupon ? appliedCoupon.code : undefined, saveAddress: document.getElementById('co-save-address').checked }) })
     .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
     .then(function (res) {
       btn.disabled = false; btn.textContent = 'Place order';
@@ -1476,7 +1594,7 @@ document.getElementById('form-checkout').onsubmit = function (e) {
       conf.innerHTML = '<h2>✓ Order placed!</h2>' +
         '<div class="success">Thank you, ' + name + '! Your order <strong>' + d.orderId + '</strong> is confirmed.' +
         '<br>Total paid: <strong>' + inr(d.total) + '</strong> (' + pay + ') · Delivery to ' + city + ' ' + pin +
-        '<br>Delivery is free on orders above ₹499. A confirmation would normally be emailed to you.</div>' +
+        '<br>Delivery is free on orders above ₹499. Confirmation email/SMS is sent when SendGrid/Twilio are configured on the server.</div>' +
         '<p class="muted">Your order ID works in the tracker — it was saved on the server, not just shown on screen.</p>' +
         '<div class="row"><button class="btn" id="co-track-btn" style="flex:1">Track ' + d.orderId + '</button>' +
         '<button class="btn secondary" id="co-done-btn">Continue shopping</button></div>';
@@ -1484,7 +1602,7 @@ document.getElementById('form-checkout').onsubmit = function (e) {
       document.getElementById('co-done-btn').onclick = function () { checkoutPlaced = false; navigate('#/shop'); };
       document.getElementById('checkout-result').innerHTML = '<div class="success">' + d.message + ' Order total: ' + inr(d.total) + ' — track it on the Track page with ID ' + d.orderId + ' below.</div>';
       document.getElementById('order-id').value = d.orderId;
-      cart = []; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart();
+      cart = []; appliedCoupon = null; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart();
       toast('✓ Order placed — ' + d.orderId);
     })
     .catch(function () {
@@ -1492,7 +1610,7 @@ document.getElementById('form-checkout').onsubmit = function (e) {
       notice.innerHTML = '<div class="error">Could not reach the server. Is it running? (npm run dev)</div>';
     });
 };
-document.getElementById('clear-cart-btn').onclick = function () { cart = []; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart(); };
+document.getElementById('clear-cart-btn').onclick = function () { cart = []; appliedCoupon = null; localStorage.setItem('saa_cart', JSON.stringify(cart)); renderCart(); };
 
 /* ---------- order tracking ---------- */
 var TRACK_STEPS = ['Placed', 'Packed', 'Shipped', 'Out for delivery', 'Delivered'];
@@ -1513,7 +1631,8 @@ function doTrack() {
       var o = res.d;
       var idx = trackStatusIndex(o.status);
       out.innerHTML = '<div class="success"><strong>' + o.id + ' — ' + o.status + '</strong><br>' + o.itemNames.join(', ') +
-        '<br>Total ' + inr(o.total) + ' · Placed ' + o.placedOn + '<br>' + o.tracking + '</div>' +
+        '<br>Total ' + inr(o.total) + (o.discount ? ' (coupon ' + escHtml(o.couponCode) + ' −' + inr(o.discount) + ')' : '') + ' · Placed ' + o.placedOn + '<br>' + escHtml(o.tracking) +
+        (o.returnRequest ? '<br>Return: <strong>' + escHtml(o.returnRequest.status) + '</strong>' + (o.refundStatus ? ' · Refund: <strong>' + escHtml(o.refundStatus) + '</strong>' : '') : '') + '</div>' +
         '<div class="timeline">' + TRACK_STEPS.map(function (s, i) { return '<div class="' + (i <= idx ? 'done' : '') + '">' + (i <= idx ? '✓ ' : '') + s + '</div>'; }).join('') + '</div>';
     })
     .catch(function () { out.innerHTML = '<div class="error">Could not reach the server. Is it running? (npm run dev)</div>'; });
@@ -1748,7 +1867,9 @@ function loadEmployeeData() {
         '<div class="emp-stat"><b>' + d.totalOrders + '</b><span>Total orders</span></div>' +
         '<div class="emp-stat"><b>' + inr(d.revenue) + '</b><span>Revenue</span></div>' +
         '<div class="emp-stat"><b>' + d.todaysOrders + '</b><span>Orders today</span></div>' +
-        '<div class="emp-stat"><b>' + placed + '</b><span>Waiting to pack</span></div>';
+        '<div class="emp-stat"><b>' + placed + '</b><span>Waiting to pack</span></div>' +
+        '<div class="emp-stat"><b>' + (d.pendingReturns || 0) + '</b><span>Returns to review</span></div>' +
+        '<div class="emp-stat"><b>' + (d.lowStock || 0) + '</b><span>Low / out of stock</span></div>';
     })
     .catch(function (e) { document.getElementById('emp-notice').innerHTML = '<div class="error">' + escHtml(e.message) + '</div>'; });
   fetch(API + '/api/employee/orders', { headers: headers() })
@@ -1781,6 +1902,13 @@ function renderEmployeeOrders() {
     var actions = '';
     if (next) actions += '<button class="btn" type="button" data-emp-advance="' + escHtml(o.id) + '" data-next="' + next + '">Mark ' + next + '</button>';
     if (canCancel) actions += '<button class="btn secondary" type="button" data-emp-advance="' + escHtml(o.id) + '" data-next="Cancelled">Cancel order</button>';
+    if (o.returnRequest && o.returnRequest.status === 'Requested') {
+      actions += '<button class="btn" type="button" data-emp-return="' + escHtml(o.id) + '" data-action="approve">Approve return</button>' +
+        '<button class="btn secondary" type="button" data-emp-return="' + escHtml(o.id) + '" data-action="reject">Reject return</button>';
+    }
+    if (o.returnRequest && o.returnRequest.status === 'Approved' && o.refundStatus !== 'Refunded') {
+      actions += '<button class="btn" type="button" data-emp-return="' + escHtml(o.id) + '" data-action="refunded">Mark refunded</button>';
+    }
     if (!actions) actions = '<span class="muted">No further action — order is ' + escHtml(o.status) + '.</span>';
     return '<article class="emp-order">' +
       '<div class="emp-order-head"><b>' + escHtml(o.id) + '</b>' +
@@ -1788,12 +1916,18 @@ function renderEmployeeOrders() {
       '<div class="emp-meta">Placed ' + escHtml(o.placedOn) + ' · ' + escHtml(o.customer) +
       (o.phone ? ' · ' + escHtml(o.phone) : '') + (addr ? '<br>' + escHtml(addr) : '') +
       '<br>Payment: ' + escHtml(o.payment || '—') + ' · Total <strong>' + inr(o.total) + '</strong>' +
+      (o.discount ? ' · Coupon ' + escHtml(o.couponCode) + ' −' + inr(o.discount) : '') +
+      (o.returnRequest ? '<br>Return: <strong>' + escHtml(o.returnRequest.status) + '</strong> — ' + escHtml(o.returnRequest.reason || '') + ' · Refund: <strong>' + escHtml(o.refundStatus || '—') + '</strong>' : '') +
+      ((o.notifications || []).length ? '<br>Notifications: ' + o.notifications.map(function (n) { return escHtml(n.channel) + ':' + escHtml(n.status); }).join(', ') : '') +
       (o.deliveryFee != null ? ' (delivery ' + (o.deliveryFee ? inr(o.deliveryFee) : 'free') + ')' : '') + '</div>' +
       '<div class="emp-items">' + items + '</div>' +
       '<div class="emp-actions">' + actions + '</div></article>';
   }).join('');
   box.querySelectorAll('[data-emp-advance]').forEach(function (btn) {
     btn.onclick = function () { updateOrderStatus(btn.dataset.empAdvance, btn.dataset.next, btn); };
+  });
+  box.querySelectorAll('[data-emp-return]').forEach(function (btn) {
+    btn.onclick = function () { decideReturn(btn.dataset.empReturn, btn.dataset.action, btn); };
   });
 }
 function updateOrderStatus(id, status, btn) {
@@ -1834,6 +1968,267 @@ document.getElementById('emp-logout-btn').onclick = function () {
   toast('Employee logged out.');
   renderEmployee();
 };
+
+/* ---------- coupons + saved address at checkout ---------- */
+document.getElementById('co-saved-address').onchange = toggleSavedAddressFields;
+document.getElementById('co-coupon-btn').onclick = function () {
+  var code = document.getElementById('co-coupon').value.trim().toUpperCase();
+  var msg = document.getElementById('co-coupon-msg');
+  if (!code) { msg.textContent = 'Enter a coupon code first.'; return; }
+  fetch(API + '/api/coupons/validate', { method: 'POST', headers: headers(), body: JSON.stringify({ code: code, subtotal: cartTotals().subtotal }) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { appliedCoupon = null; msg.textContent = res.d.error || 'Coupon not valid.'; renderCheckoutSummary(); return; }
+      appliedCoupon = { code: res.d.code, discount: res.d.discount };
+      msg.textContent = 'Coupon applied — you save ' + inr(res.d.discount) + '.';
+      renderCheckoutSummary();
+    })
+    .catch(function () { msg.textContent = 'Could not check the coupon. Is the server running?'; });
+};
+
+/* ---------- my orders + address book (#/orders) ---------- */
+function renderMyOrders() {
+  var box = document.getElementById('my-orders');
+  var notice = document.getElementById('orders-notice');
+  if (!currentUser) {
+    pendingAfterLogin = '#/orders';
+    box.innerHTML = '<p class="muted">Log in to see your orders and addresses.</p><p><button class="btn" id="orders-login-btn">Log in</button></p>';
+    document.getElementById('orders-login-btn').onclick = function () { navigate('#/login'); };
+    document.getElementById('my-addresses').innerHTML = '';
+    return;
+  }
+  notice.innerHTML = '';
+  fetch(API + '/api/orders', { headers: headers() })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var list = d.orders || [];
+      if (!list.length) { box.innerHTML = '<p class="muted">No orders yet — when you buy a shoe it appears here.</p>'; return; }
+      box.innerHTML = list.map(function (o) {
+        var canReturn = o.status === 'Delivered' && !(o.returnRequest && ['Requested','Approved'].indexOf(o.returnRequest.status) !== -1);
+        return '<article class="order-card"><div class="emp-order-head"><b>' + escHtml(o.id) + '</b>' +
+          '<span class="emp-status">' + escHtml(o.status) + '</span></div>' +
+          '<div class="emp-meta">Placed ' + escHtml(o.placedOn) + ' · Total <strong>' + inr(o.total) + '</strong>' +
+          (o.discount ? ' · Coupon ' + escHtml(o.couponCode) + ' −' + inr(o.discount) : '') +
+          '<br>' + escHtml((o.itemNames || []).join(', ')) + '<br>' + escHtml(o.tracking || '') +
+          (o.returnRequest ? '<br>Return: <strong>' + escHtml(o.returnRequest.status) + '</strong> · Refund: <strong>' + escHtml(o.refundStatus || '—') + '</strong>' : '') + '</div>' +
+          '<div class="emp-actions">' +
+          '<button class="btn secondary" type="button" data-track-order="' + escHtml(o.id) + '">Track</button>' +
+          '<button class="btn secondary" type="button" data-reorder="' + escHtml(o.id) + '">Buy again</button>' +
+          (canReturn ? '<button class="btn" type="button" data-return-order="' + escHtml(o.id) + '">Request return</button>' : '') +
+          '</div></article>';
+      }).join('');
+      box.querySelectorAll('[data-track-order]').forEach(function (b) { b.onclick = function () { navigate('#/track/' + b.dataset.trackOrder); }; });
+      box.querySelectorAll('[data-reorder]').forEach(function (b) {
+        b.onclick = function () {
+          var o = list.find(function (x) { return x.id === b.dataset.reorder; });
+          (o.items || []).forEach(function (it) { addToCart(it.id, it.size || 'UK 9', it.qty || 1); });
+          toast('Added to your bag again.');
+          navigate('#/bag');
+        };
+      });
+      box.querySelectorAll('[data-return-order]').forEach(function (b) {
+        b.onclick = function () {
+          var reason = window.prompt('Why are you returning this order?');
+          if (!reason) return;
+          fetch(API + '/api/orders/' + encodeURIComponent(b.dataset.returnOrder) + '/return', {
+            method: 'POST', headers: headers(), body: JSON.stringify({ reason: reason })
+          }).then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+            .then(function (res) {
+              if (res.status !== 200) { toast(res.d.error || 'Could not request return.'); return; }
+              toast('Return requested — we will review it.');
+              renderMyOrders();
+            });
+        };
+      });
+    })
+    .catch(function () { box.innerHTML = '<div class="error">Could not load orders. Is the server running?</div>'; });
+  renderAddresses();
+}
+function renderAddresses() {
+  var box = document.getElementById('my-addresses');
+  fetch(API + '/api/addresses', { headers: headers() }).then(function (r) { return r.json(); }).then(function (d) {
+    var list = d.addresses || [];
+    if (!list.length) { box.innerHTML = '<p class="muted">No saved addresses yet.</p>'; return; }
+    box.innerHTML = list.map(function (a) {
+      return '<div class="emp-row"><div style="flex:1;min-width:200px"><strong>' + escHtml(a.label) + '</strong>' +
+        (a.isDefault ? ' <span class="emp-status">Default</span>' : '') + '<br>' +
+        escHtml(a.name) + ' · ' + escHtml(a.phone) + '<br>' + escHtml(a.address) + ', ' + escHtml(a.city) + ' ' + escHtml(a.pin) + '</div>' +
+        (a.isDefault ? '' : '<button class="btn secondary" type="button" data-addr-default="' + escHtml(a.id) + '">Make default</button>') +
+        '<button class="btn secondary" type="button" data-addr-delete="' + escHtml(a.id) + '">Delete</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-addr-delete]').forEach(function (b) {
+      b.onclick = function () {
+        fetch(API + '/api/addresses/' + encodeURIComponent(b.dataset.addrDelete), { method: 'DELETE', headers: headers() })
+          .then(function () { toast('Address deleted.'); renderAddresses(); });
+      };
+    });
+    box.querySelectorAll('[data-addr-default]').forEach(function (b) {
+      b.onclick = function () {
+        fetch(API + '/api/addresses/' + encodeURIComponent(b.dataset.addrDefault), {
+          method: 'PATCH', headers: headers(), body: JSON.stringify({ isDefault: true })
+        }).then(function () { toast('Default address updated.'); renderAddresses(); });
+      };
+    });
+  }).catch(function () { box.innerHTML = ''; });
+}
+document.getElementById('form-address').onsubmit = function (e) {
+  e.preventDefault();
+  if (!currentUser) { pendingAfterLogin = '#/orders'; navigate('#/login'); return; }
+  var body = {
+    label: document.getElementById('addr-label').value,
+    name: document.getElementById('addr-name').value,
+    phone: document.getElementById('addr-phone').value,
+    address: document.getElementById('addr-address').value,
+    city: document.getElementById('addr-city').value,
+    pin: document.getElementById('addr-pin').value,
+    isDefault: document.getElementById('addr-default').checked
+  };
+  fetch(API + '/api/addresses', { method: 'POST', headers: headers(), body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 201) { toast(res.d.error || 'Could not save address.'); return; }
+      toast('Address saved.');
+      e.target.reset();
+      renderAddresses();
+    });
+};
+
+/* ---------- employee: returns, products, coupons ---------- */
+function decideReturn(id, action, btn) {
+  btn.disabled = true;
+  fetch(API + '/api/employee/orders/' + encodeURIComponent(id) + '/return', {
+    method: 'PATCH', headers: headers(), body: JSON.stringify({ action: action })
+  }).then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 200) { toast(res.d.error || 'Could not update return.'); btn.disabled = false; return; }
+      toast('Return ' + action + ' done for ' + id + '.');
+      loadEmployeeData();
+    })
+    .catch(function () { toast('Could not reach the server.'); btn.disabled = false; });
+}
+var empProducts = [];
+function loadEmployeeProducts() {
+  fetch(API + '/api/employee/products', { headers: headers() }).then(function (r) { return r.json(); }).then(function (d) {
+    empProducts = d.products || [];
+    renderEmployeeProducts();
+  }).catch(function () { toast('Could not load products.'); });
+}
+function renderEmployeeProducts() {
+  var q = document.getElementById('emp-prod-search').value.trim().toLowerCase();
+  var list = empProducts.filter(function (p) {
+    return !q || [p.id, p.name, p.brand, p.category].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  var box = document.getElementById('emp-products');
+  box.innerHTML = list.map(function (p) {
+    return '<div class="emp-row"><div style="flex:1;min-width:200px"><strong>' + escHtml(p.name) + '</strong> ' +
+      '<span class="muted">' + escHtml(p.id) + ' · ' + escHtml(p.brand) + ' · ' + escHtml(p.category) + '</span><br>' +
+      stockLabel(p) + (p.active === false ? ' <span class="emp-status">Inactive</span>' : '') + '</div>' +
+      '<label style="font-size:13px">Price ₹<br><input type="number" min="1" value="' + p.price + '" data-ep-price="' + escHtml(p.id) + '"></label>' +
+      '<label style="font-size:13px">Stock<br><input type="number" min="0" value="' + p.stock + '" data-ep-stock="' + escHtml(p.id) + '"></label>' +
+      '<button class="btn secondary" type="button" data-ep-save="' + escHtml(p.id) + '">Save</button>' +
+      '<button class="btn secondary" type="button" data-ep-toggle="' + escHtml(p.id) + '">' + (p.active === false ? 'Activate' : 'Deactivate') + '</button></div>';
+  }).join('') || '<p class="muted">No products match.</p>';
+  box.querySelectorAll('[data-ep-save]').forEach(function (b) {
+    b.onclick = function () {
+      var id = b.dataset.epSave;
+      var price = box.querySelector('[data-ep-price="' + id + '"]').value;
+      var stock = box.querySelector('[data-ep-stock="' + id + '"]').value;
+      fetch(API + '/api/employee/products/' + encodeURIComponent(id), {
+        method: 'PATCH', headers: headers(), body: JSON.stringify({ price: Number(price), stock: Number(stock) })
+      }).then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+        .then(function (res) {
+          if (res.status !== 200) { toast(res.d.error || 'Could not save product.'); return; }
+          toast(id + ' updated — storefront shows the new price/stock.');
+          loadEmployeeProducts();
+          fetch(API + '/api/products').then(function (r) { return r.json(); }).then(function (l) { allProducts = l; });
+        });
+    };
+  });
+  box.querySelectorAll('[data-ep-toggle]').forEach(function (b) {
+    b.onclick = function () {
+      var p = empProducts.find(function (x) { return x.id === b.dataset.epToggle; });
+      fetch(API + '/api/employee/products/' + encodeURIComponent(p.id), {
+        method: 'PATCH', headers: headers(), body: JSON.stringify({ active: p.active === false })
+      }).then(function () { toast(p.id + (p.active === false ? ' activated.' : ' deactivated — hidden from storefront.')); loadEmployeeProducts(); });
+    };
+  });
+}
+document.getElementById('emp-prod-search').oninput = renderEmployeeProducts;
+document.getElementById('form-emp-product').onsubmit = function (e) {
+  e.preventDefault();
+  var body = {
+    name: document.getElementById('ep-name').value,
+    brand: document.getElementById('ep-brand').value,
+    category: document.getElementById('ep-category').value,
+    price: Number(document.getElementById('ep-price').value),
+    mrp: Number(document.getElementById('ep-mrp').value) || undefined,
+    stock: Number(document.getElementById('ep-stock').value) || 0
+  };
+  fetch(API + '/api/employee/products', { method: 'POST', headers: headers(), body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 201) { toast(res.d.error || 'Could not add product.'); return; }
+      toast('Product ' + res.d.product.id + ' added to the store.');
+      e.target.reset();
+      loadEmployeeProducts();
+    });
+};
+function loadEmployeeCoupons() {
+  fetch(API + '/api/employee/coupons', { headers: headers() }).then(function (r) { return r.json(); }).then(function (d) {
+    var list = d.coupons || [];
+    var box = document.getElementById('emp-coupons');
+    box.innerHTML = list.map(function (c) {
+      return '<div class="emp-row"><div style="flex:1;min-width:200px"><strong>' + escHtml(c.code) + '</strong> — ' +
+        (c.type === 'percent' ? c.value + '% off' : inr(c.value) + ' off') +
+        (c.minOrder ? ' · min ' + inr(c.minOrder) : '') +
+        (c.maxDiscount ? ' · max ' + inr(c.maxDiscount) : '') +
+        (c.expiresOn ? ' · expires ' + escHtml(c.expiresOn) : '') +
+        '<br><span class="muted">Used ' + (c.usedCount || 0) + (c.usageLimit ? ' / ' + c.usageLimit : '') + '</span>' +
+        (c.active === false ? ' <span class="emp-status">Inactive</span>' : '') + '</div>' +
+        '<button class="btn secondary" type="button" data-ec-toggle="' + escHtml(c.code) + '">' + (c.active === false ? 'Activate' : 'Deactivate') + '</button></div>';
+    }).join('') || '<p class="muted">No coupons yet.</p>';
+    box.querySelectorAll('[data-ec-toggle]').forEach(function (b) {
+      b.onclick = function () {
+        var c = list.find(function (x) { return x.code === b.dataset.ecToggle; });
+        fetch(API + '/api/employee/coupons/' + encodeURIComponent(c.code), {
+          method: 'PATCH', headers: headers(), body: JSON.stringify({ active: c.active === false })
+        }).then(function () { toast(c.code + (c.active === false ? ' activated.' : ' deactivated.')); loadEmployeeCoupons(); });
+      };
+    });
+  }).catch(function () { toast('Could not load coupons.'); });
+}
+document.getElementById('form-emp-coupon').onsubmit = function (e) {
+  e.preventDefault();
+  var body = {
+    code: document.getElementById('ec-code').value,
+    type: document.getElementById('ec-type').value,
+    value: Number(document.getElementById('ec-value').value),
+    minOrder: Number(document.getElementById('ec-min').value) || 0,
+    maxDiscount: Number(document.getElementById('ec-max').value) || undefined,
+    expiresOn: document.getElementById('ec-expiry').value || undefined,
+    usageLimit: Number(document.getElementById('ec-limit').value) || undefined
+  };
+  fetch(API + '/api/employee/coupons', { method: 'POST', headers: headers(), body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status !== 201) { toast(res.d.error || 'Could not create coupon.'); return; }
+      toast('Coupon ' + res.d.coupon.code + ' created.');
+      e.target.reset();
+      loadEmployeeCoupons();
+    });
+};
+document.querySelectorAll('[data-emp-tab]').forEach(function (tab) {
+  tab.onclick = function () {
+    document.querySelectorAll('[data-emp-tab]').forEach(function (t) { t.classList.toggle('active', t === tab); });
+    ['orders', 'products', 'coupons'].forEach(function (name) {
+      document.getElementById('emp-sec-' + name).style.display = name === tab.dataset.empTab ? '' : 'none';
+    });
+    if (tab.dataset.empTab === 'products') loadEmployeeProducts();
+    if (tab.dataset.empTab === 'coupons') loadEmployeeCoupons();
+    if (tab.dataset.empTab === 'orders') loadEmployeeData();
+  };
+});
+
 </script>
 </body>
 </html>

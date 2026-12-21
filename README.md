@@ -109,7 +109,9 @@ cp .env.example .env
 | `DEMO_MODE` | `true` = OTP is returned in the API response + server log (see below) | Demo only |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth client (see below) | Only for Google sign-in |
 | `GOOGLE_REDIRECT_URI` | `http://localhost:3000/api/auth/google/callback` | Only for Google sign-in |
-| `SENDGRID_API_KEY` | SendGrid key for emailing real OTPs | Later (not MVP) |
+| `SENDGRID_API_KEY` + `EMAIL_FROM` | SendGrid key + verified sender — OTP + order/status/return emails | For real email |
+| `EMPLOYEE_EMAIL` / `EMPLOYEE_PASSWORD` | Real employee login (replaces public demo password) + order alert inbox | Yes in production |
+| `NODE_ENV=production` | Secure cookies, HSTS, demo OTP off, server refuses to start without `JWT_SECRET` | Yes in production |
 | `GEMINI_API_KEY` | Optional — future LLM upgrade for the agent | No |
 | `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_PHONE_NUMBER` | Twilio voice | Only for real calls |
 
@@ -123,10 +125,11 @@ OTP login works without any email service while `DEMO_MODE=true`:
 2. The 6-digit OTP is **shown on screen** and printed in the server console.
 3. Enter it → you are logged in and your email is marked verified.
 
-This is demo-only on purpose. In production (`DEMO_MODE` not true) the OTP
-is **never** returned in the response — it must be emailed. The code has a
-marked TODO where SendGrid plugs in (`routes/auth.js`, `send-otp`).
-OTPs expire after 10 minutes, and you can only request one every 30 seconds.
+This is demo-only on purpose. When `SENDGRID_API_KEY` + `EMAIL_FROM` are
+set, the OTP is emailed via SendGrid (`server/lib/notify.js`) and never
+returned in the response. In production without SendGrid, send-otp
+returns a clear 503 instead of pretending. OTPs expire after 10 minutes,
+one request per 30 seconds, max 5 wrong attempts, rate-limited.
 
 ### 3. Google Sign-In setup
 
@@ -185,10 +188,11 @@ Yes — customers can buy (bag → checkout → order ID → tracking), and staf
 can see every order:
 
 - Open **#/employee** (or the "Employee login" footer link).
-- Demo employee account: `employee@solekart.in` / `Employee1234`
-  (seeded automatically on first boot, bcrypt-hashed; change before any
-  real deployment). The customer demo account is unchanged:
-  `demo@shoestore.in` / `Demo1234`.
+- Demo employee account: `employee@solekart.in` / `Employee1234` — only
+  until you set `EMPLOYEE_EMAIL` + `EMPLOYEE_PASSWORD` in the
+  environment; on boot the employee record is created/updated with that
+  password (bcrypt-hashed) and the demo password stops working. The
+  customer demo account is unchanged: `demo@shoestore.in` / `Demo1234`.
 - The dashboard shows total orders, revenue, orders today, orders waiting
   to pack, and every order newest-first with customer name/phone/address,
   items with size/qty/price, payment and total. Search and status filter
@@ -200,3 +204,47 @@ can see every order:
   `GET /api/employee/orders`, `GET /api/employee/orders/:id`,
   `PATCH /api/employee/orders/:id/status`, `GET /api/employee/stats`.
   Invalid status values return 400, invalid transitions 409.
+
+
+## Production must-haves (21 Dec 2026)
+
+All env-gated with honest demo fallback — unset keys never fake success;
+`/api/health` reports what is configured and warns about demo defaults.
+
+1. **Real auth delivery** — OTP email via SendGrid
+   (`SENDGRID_API_KEY` + verified `EMAIL_FROM`, e.g.
+   chetansawale29@gmail.com); Google OAuth2 code flow complete
+   (crypto state + expiry, verified-email check, session cookie);
+   employee password from `EMPLOYEE_PASSWORD` env (see above).
+   Live verification needs real keys; request shapes are mock-tested.
+2. **Inventory** — per-product `stock` + `active`. Storefront shows
+   In stock / Only X left / Out of stock and disables Add when out.
+   Checkout is server-priced (client prices ignored), validates the
+   whole cart, then decrements; cancel/approved return restocks.
+   Employee **Products & stock** tab: search, edit price/stock,
+   add product, activate/deactivate (deactivated = hidden from store).
+3. **Notifications** — order placed / status change / return events
+   email the customer, email the employee (`EMPLOYEE_EMAIL`), and SMS
+   the customer via Twilio REST (+91 normalised). Every attempt is
+   logged on the order (`sent` / `skipped` + reason / `failed`);
+   notification failures never block checkout.
+4. **Security** — CSP + nosniff + frame/referrer/permissions headers
+   (microphone=self for the voice popup), HSTS in production, CORS
+   locked to own origin (`ALLOWED_ORIGIN` for one extra), 100kb body
+   limit, rate limits on login/signup/OTP/chat/checkout/coupons/
+   returns (429 + Retry-After), generic auth errors with timing-safe
+   bcrypt, httpOnly + SameSite cookies (Secure in production),
+   input validation/sanitisation, public tracking strips PII.
+5. **Returns, coupons, addresses, order history** — `#/orders` page:
+   own orders only, track, buy again, request return (delivered,
+   7-day window, reason). Employee approves/rejects (restock on
+   approve) and marks refunded (manual until a payment gateway
+   exists — refund status Pending/Approved/Refunded/Rejected).
+   Coupons: employee creates percent/flat with min order, cap,
+   expiry, usage limit; checkout validates server-side. Seeded demo
+   coupon **WELCOME10** (10% off, min ₹999, max ₹1,000). Address book:
+   CRUD + default, checkout picks a saved address or saves a new one.
+
+Still not production: real payment gateway (UPI/Card are recorded, not
+charged), MongoDB (JSON files until `MONGODB_URI` is wired), and the
+container/deploy step (owner does that himself).
